@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { useAuthStore } from './store/authStore'
@@ -57,17 +57,27 @@ const PublicRoute = ({ children }) => {
 const App = () => {
   const { initialize } = useAuthStore()
   const [showSplash, setShowSplash] = useState(true)
+  const autoBackupStartedForRef = useRef(null)
 
   useEffect(() => {
-    initialize()
-    // Run auto backup if authenticated
-    const checkBackup = async () => {
-      const { user } = useAuthStore.getState()
-      if (user) {
-        await runAutoBackupRoutine()
+    // Session/auth initialize শেষ হওয়ার পরেই auto-backup যাচাই —
+    // আগে user check করলে session load না হওয়ায় user null থাকত,
+    // ফলে daily backup কখনোই শুরু হতো না (race condition)।
+    // backups bucket শুধু admin-এর (ধাপ ১), তাই auto-backupও শুধু admin login-এ
+    const maybeRunAutoBackup = ({ user, role }) => {
+      if (user && role === 'admin' && autoBackupStartedForRef.current !== user.id) {
+        autoBackupStartedForRef.current = user.id
+        runAutoBackupRoutine()
       }
     }
-    checkBackup()
+    // পরে login হলেও (session ছাড়া অ্যাপ খুললে) auto-backup চলবে
+    const unsubscribe = useAuthStore.subscribe((state) => maybeRunAutoBackup(state))
+    const start = async () => {
+      await initialize()
+      maybeRunAutoBackup(useAuthStore.getState())
+    }
+    start()
+    return unsubscribe
   }, [initialize])
 
   return (

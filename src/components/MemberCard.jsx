@@ -7,6 +7,7 @@ import {
 } from 'react-icons/md'
 import { RiWhatsappFill } from 'react-icons/ri'
 import { useAuthStore, canEditRow, canDeleteRow } from '../store/authStore'
+import { todayDhaka, DHAKA_TIME_ZONE } from '../lib/date'
 
 // ─────────────────────────────────────────
 // Helpers
@@ -20,14 +21,17 @@ export const formatMoney = (amount) => {
 
 export const formatDate = (dateStr) => {
   if (!dateStr) return '—'
-  return new Date(dateStr).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric' })
+  return new Date(dateStr).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric', timeZone: DHAKA_TIME_ZONE })
 }
 
 export const getDaysOverdue = (date) => {
   if (!date) return null
-  const today = new Date(); today.setHours(0, 0, 0, 0)
-  const d = new Date(date); d.setHours(0, 0, 0, 0)
-  const diff = Math.floor((today - d) / 86400000)
+  // Asia/Dhaka ক্যালেন্ডার-তারিখ ধরে দিনের পার্থক্য (রাত ১২টার পরেও ঠিক থাকে)
+  const toDayNumber = (dateStr) => {
+    const [y, m, d] = String(dateStr).split('T')[0].split('-').map(Number)
+    return Math.floor(Date.UTC(y, m - 1, d) / 86400000)
+  }
+  const diff = toDayNumber(todayDhaka()) - toDayNumber(date)
   return diff > 0 ? diff : null
 }
 
@@ -221,7 +225,7 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleDue, onToggleCalled, onM
   const authState = useAuthStore()
   const allowEdit = canEditRow(authState, member)
   const allowDelete = canDeleteRow(authState, member)
-  const today = new Date().toISOString().split('T')[0]
+  const today = todayDhaka()
   const isToday = member.loan_payment_date === today
   const daysOverdue = getDaysOverdue(member.loan_payment_date)
   const sev = daysOverdue ? getSeverity(daysOverdue) : null

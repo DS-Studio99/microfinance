@@ -11,7 +11,7 @@ import {
 import { RiShieldCheckLine } from 'react-icons/ri'
 import { HiSparkles } from 'react-icons/hi2'
 import CashCalculator from '../components/CashCalculator'
-import { bengaliDigits, currentYearDhaka } from '../lib/date'
+import { bengaliDigits, currentYearDhaka, dhakaHour, DHAKA_TIME_ZONE } from '../lib/date'
 
 /* ── Animated number counter ── */
 const Counter = ({ target, loading }) => {
@@ -158,9 +158,9 @@ const DashboardPage = () => {
   const { user } = useAuthStore()
   const [selectedKistiCategory, setSelectedKistiCategory] = useState(null)
 
-  const hour = new Date().getHours()
+  const hour = dhakaHour()
   const greeting = hour < 12 ? 'শুভ সকাল' : hour < 17 ? 'শুভ বিকেল' : 'শুভ সন্ধ্যা'
-  const today = new Date().toLocaleDateString('bn-BD', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+  const today = new Date().toLocaleDateString('bn-BD', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: DHAKA_TIME_ZONE })
   const currentYearLabel = bengaliDigits(stats.currentYear || currentYearDhaka())
 
   const statCards = [

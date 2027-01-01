@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { MdSettings, MdEditDocument, MdSecurity, MdDelete, MdCloudDownload, MdCloudUpload, MdWarning, MdHistory, MdRestore } from 'react-icons/md'
-import { supabase } from '../lib/supabase'
-import { getCloudBackups, fetchCloudBackupData, restoreDataToDB, generateBackupData, uploadBackupToCloud } from '../lib/backupService'
+import { getCloudBackups, fetchCloudBackupData, restoreDataToDB, generateBackupData, uploadBackupToCloud, describeRestoreResult } from '../lib/backupService'
+import { todayDhaka, dhakaTimeString, DHAKA_TIME_ZONE } from '../lib/date'
 import { useAuthStore, selectIsAdmin, updateOwnToggles } from '../store/authStore'
 
 const SettingsPage = () => {
@@ -42,29 +42,18 @@ const SettingsPage = () => {
     if (!isAdmin) return alert('শুধু admin ব্যাকআপ নিতে পারবেন।')
     setBackupLoading(true)
     try {
-      const tables = ['vo_groups', 'members', 'collections', 'loan_applications', 'book_collections', 'notes']
-      const backupData = {}
-      
-      for (const table of tables) {
-        const { data, error } = await supabase.from(table).select('*')
-        if (error) {
-          console.warn(`Could not fetch ${table}`, error)
-          backupData[table] = []
-        } else {
-          backupData[table] = data || []
-        }
-      }
-      
-      const jsonString = JSON.stringify(backupData, null, 2)
+      // backupService-এর একই code: paginationসহ সব row, কোনো টেবিল
+      // fail হলে আংশিক backup না বানিয়ে error দেখাবে
+      const jsonString = await generateBackupData()
       const blob = new Blob([jsonString], { type: 'application/json' })
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.style.display = 'none'
       a.href = url
-      a.download = `brac_backup_${new Date().toISOString().split('T')[0]}.json`
+      a.download = `brac_backup_${todayDhaka()}.json`
       document.body.appendChild(a)
       a.click()
-      
+
       setTimeout(() => {
         document.body.removeChild(a)
         window.URL.revokeObjectURL(url)
@@ -72,7 +61,7 @@ const SettingsPage = () => {
       }, 1000)
     } catch (err) {
       console.error(err)
-      alert('ব্যাকআপ তৈরি করতে সমস্যা হয়েছে।')
+      alert(`ব্যাকআপ তৈরি করা যায়নি: ${err.message}`)
     } finally {
       setBackupLoading(false)
     }
@@ -83,49 +72,35 @@ const SettingsPage = () => {
     const file = event.target.files[0]
     if (!file) return
 
-    if (!window.confirm('আপনি কি নিশ্চিত যে আপনি এই ব্যাকআপ থেকে ডাটা রিস্টোর করতে চান? এটি সাইটের বর্তমান ডাটা ওভাররাইট করবে!')) {
+    if (!window.confirm('আপনি কি নিশ্চিত যে আপনি এই ব্যাকআপ থেকে ডাটা রিস্টোর করতে চান? এটি সাইটের বর্তমান ডাটা ওভাররাইট করবে! রিস্টোরের আগে বর্তমান ডাটার একটি ব্যাকআপ ক্লাউডে রাখা হবে।')) {
       event.target.value = ''
       return
     }
 
     setRestoreLoading(true)
     const reader = new FileReader()
-    
+
     reader.onload = async (e) => {
       try {
         const backupData = JSON.parse(e.target.result)
-        const tables = ['vo_groups', 'members', 'collections', 'loan_applications', 'book_collections', 'notes']
-        
-        let successCount = 0
-        for (const table of tables) {
-          if (backupData[table] && backupData[table].length > 0) {
-            // using upsert to prevent unique constraint errors (assuming id/primary keys match)
-            const { error } = await supabase.from(table).upsert(backupData[table])
-            if (error) {
-              console.error(`Error restoring ${table}:`, error)
-            } else {
-              successCount++
-            }
-          }
-        }
-        
-        alert('রিস্টোর সফলভাবে সম্পন্ন হয়েছে! দয়া করে পেজটি রিফ্রেশ করুন।')
-        window.location.reload()
+        const restoreResult = await restoreDataToDB(backupData)
+        alert(describeRestoreResult(restoreResult) + (restoreResult.allOk ? '\nদয়া করে পেজটি রিফ্রেশ করুন।' : ''))
+        if (restoreResult.allOk) window.location.reload()
       } catch (err) {
-        alert('ফাইলটি সঠিক নয় অথবা রিস্টোর করতে সমস্যা হয়েছে।')
+        alert(err.message || 'ফাইলটি সঠিক নয় অথবা রিস্টোর করতে সমস্যা হয়েছে।')
         console.error(err)
       } finally {
         setRestoreLoading(false)
         if (fileInputRef.current) fileInputRef.current.value = ''
       }
     }
-    
+
     reader.onerror = () => {
       alert('ফাইলটি পড়তে সমস্যা হয়েছে।')
       setRestoreLoading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
     }
-    
+
     reader.readAsText(file)
   }
 
@@ -133,8 +108,8 @@ const SettingsPage = () => {
     if (!isAdmin) return alert('শুধু admin ব্যাকআপ নিতে পারবেন।')
     setBackupLoading(true)
     try {
-      const todayStr = new Date().toISOString().split('T')[0]
-      const timeStr = new Date().toTimeString().split(' ')[0].replace(/:/g, '-')
+      const todayStr = todayDhaka()
+      const timeStr = dhakaTimeString()
       const fileName = `manual_cloud_backup_${todayStr}_${timeStr}.json`
       
       const jsonString = await generateBackupData()
@@ -144,7 +119,7 @@ const SettingsPage = () => {
       loadCloudBackups() // Refresh the list
     } catch (err) {
       console.error(err)
-      alert('ক্লাউডে ব্যাকআপ সেভ করতে সমস্যা হয়েছে।')
+      alert(`ক্লাউডে ব্যাকআপ সেভ করা যায়নি: ${err.message}`)
     } finally {
       setBackupLoading(false)
     }
@@ -152,16 +127,16 @@ const SettingsPage = () => {
 
   const handleCloudRestore = async (fileName) => {
     if (!isAdmin) return alert('শুধু admin রিস্টোর করতে পারবেন।')
-    if (!window.confirm(`আপনি কি নিশ্চিত যে আপনি '${fileName}' থেকে ডাটা রিস্টোর করতে চান? এটি সাইটের বর্তমান ডাটা ওভাররাইট করবে!`)) return
+    if (!window.confirm(`আপনি কি নিশ্চিত যে আপনি '${fileName}' থেকে ডাটা রিস্টোর করতে চান? এটি সাইটের বর্তমান ডাটা ওভাররাইট করবে! রিস্টোরের আগে বর্তমান ডাটার একটি ব্যাকআপ ক্লাউডে রাখা হবে।`)) return
     
     setRestoreLoading(true)
     try {
       const backupData = await fetchCloudBackupData(fileName)
-      await restoreDataToDB(backupData)
-      alert('রিস্টোর সফলভাবে সম্পন্ন হয়েছে! দয়া করে পেজটি রিফ্রেশ করুন।')
-      window.location.reload()
+      const restoreResult = await restoreDataToDB(backupData)
+      alert(describeRestoreResult(restoreResult) + (restoreResult.allOk ? '\nদয়া করে পেজটি রিফ্রেশ করুন।' : ''))
+      if (restoreResult.allOk) window.location.reload()
     } catch (err) {
-      alert('ক্লাউড থেকে রিস্টোর করতে সমস্যা হয়েছে।')
+      alert(err.message || 'ক্লাউড থেকে রিস্টোর করতে সমস্যা হয়েছে।')
       console.error(err)
     } finally {
       setRestoreLoading(false)
@@ -376,7 +351,7 @@ const SettingsPage = () => {
                     <div>
                       <p style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', fontFamily: "'Hind Siliguri', sans-serif" }}>{file.name}</p>
                       <p style={{ fontSize: 11, color: '#64748b', fontFamily: "'Hind Siliguri', sans-serif", marginTop: 2 }}>
-                        {new Date(file.created_at).toLocaleString('bn-BD')} • {(file.metadata?.size / 1024).toFixed(2)} KB
+                        {new Date(file.created_at).toLocaleString('bn-BD', { timeZone: DHAKA_TIME_ZONE })} • {(file.metadata?.size / 1024).toFixed(2)} KB
                       </p>
                     </div>
                     <button 

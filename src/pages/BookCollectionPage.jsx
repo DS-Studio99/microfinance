@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import toast from 'react-hot-toast'
+import { DHAKA_TIME_ZONE } from '../lib/date'
 import {
   MdArrowBack, MdBook, MdGroups, MdPerson, MdAdd,
   MdCheckCircle, MdSwapHoriz, MdRefresh, MdClose,
@@ -335,7 +336,7 @@ const BookCollectionPage = () => {
                           />
                           {book.returned_at && (
                             <span style={{ fontSize: 11, color: '#94a3b8', fontFamily: "'Hind Siliguri', sans-serif" }}>
-                              {new Date(book.returned_at).toLocaleDateString('bn-BD', { month: 'short', day: 'numeric' })}
+                              {new Date(book.returned_at).toLocaleDateString('bn-BD', { month: 'short', day: 'numeric', timeZone: DHAKA_TIME_ZONE })}
                             </span>
                           )}
                         </div>

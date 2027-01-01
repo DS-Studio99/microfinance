@@ -5,6 +5,7 @@ import { useVOGroups, useVOStats } from '../hooks/useVOGroups'
 import MemberCard from '../components/MemberCard'
 import MemberFormModal from '../components/MemberFormModal'
 import DeleteConfirmModal from '../components/DeleteConfirmModal'
+import { todayDhaka } from '../lib/date'
 import {
   MdPeople, MdPhone, MdToday, MdWarning, MdPersonAdd,
   MdSearch, MdArrowBack, MdRefresh, MdCalendarToday, MdTune, MdCheckCircle
@@ -49,7 +50,7 @@ const VODetailPage = () => {
   const [deleteMemberData, setDeleteMemberData] = useState(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = todayDhaka()
   const todayMembers = useMemo(() => members.filter(m => m.loan_payment_date === today), [members, today])
   const filteredMembers = useMemo(() => {
     let list = members.filter(m => {

@@ -7,6 +7,7 @@ import {
 } from 'react-icons/md'
 import DeleteConfirmModal from '../components/DeleteConfirmModal'
 import { useAuthStore, canEditRow, canDeleteRow } from '../store/authStore'
+import { DHAKA_TIME_ZONE } from '../lib/date'
 
 const COLORS = [
   { bg: '#fef3c7', border: '#fde68a' }, // yellow
@@ -253,7 +254,7 @@ const NotesPage = () => {
                 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', borderTop: '1px solid rgba(0,0,0,0.05)', paddingTop: 10 }}>
                   <span style={{ fontSize: 11, color: '#64748b', fontFamily: "'Hind Siliguri', sans-serif" }}>
-                    {new Date(note.created_at).toLocaleDateString('bn-BD')}
+                    {new Date(note.created_at).toLocaleDateString('bn-BD', { timeZone: DHAKA_TIME_ZONE })}
                   </span>
                   <div style={{ display: 'flex', gap: 6 }}>
                     {canEditRow(authState, note) && (

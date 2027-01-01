@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useVOGroups } from '../hooks/useVOGroups'
 import { getDaysOverdue, formatDate, formatMoney } from '../components/MemberCard'
+import { todayDhaka } from '../lib/date'
 import {
   MdArrowBack, MdWarning, MdGroups, MdPeople,
   MdPhone, MdAttachMoney, MdCalendarToday,
@@ -20,7 +21,7 @@ const getOverdueSeverity = (days) => {
 
 // ── Single due member row ───────────────────────────────
 const KistiMemberRow = ({ member }) => {
-  const today = new Date().toISOString().split('T')[0]
+  const today = todayDhaka()
   const isTodayExpected = member.expected_payment_date === today
   const isTodayRegular = member.loan_payment_date === today
   const days = getDaysOverdue(member.loan_payment_date)
@@ -245,7 +246,7 @@ const TodayKistiPage = () => {
 
       if (error) throw error
       
-      const today = new Date().toISOString().split('T')[0]
+      const today = todayDhaka()
       const filtered = (data || []).filter(m => 
         (m.loan_payment_date && m.loan_payment_date === today) || 
         (m.expected_payment_date && m.expected_payment_date === today)

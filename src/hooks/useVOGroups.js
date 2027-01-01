@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
 import toast from 'react-hot-toast'
-import { currentYearDhaka, currentYearMonthDhaka } from '../lib/date'
+import { todayDhaka, dhakaDatePlusDays, currentYearDhaka, currentYearMonthDhaka } from '../lib/date'
 
 export const useVOGroups = () => {
   const [voGroups, setVoGroups] = useState([])
@@ -159,16 +159,9 @@ export const useDashboardStats = () => {
   const fetchStats = useCallback(async () => {
     setLoading(true)
     try {
-      const todayObj = new Date()
-      const today = todayObj.toISOString().split('T')[0]
-      
-      const tomorrowObj = new Date(todayObj)
-      tomorrowObj.setDate(tomorrowObj.getDate() + 1)
-      const tomorrow = tomorrowObj.toISOString().split('T')[0]
-
-      const nextWeekObj = new Date(todayObj)
-      nextWeekObj.setDate(nextWeekObj.getDate() + 7)
-      const nextWeek = nextWeekObj.toISOString().split('T')[0]
+      const today = todayDhaka()
+      const tomorrow = dhakaDatePlusDays(1)
+      const nextWeek = dhakaDatePlusDays(7)
 
       // First fetch disabled VO numbers
       let disabledVoNums = []
@@ -504,7 +497,7 @@ export const useVOStats = (voNumber) => {
     if (!voNumber) return
     setLoading(true)
     try {
-      const today = new Date().toISOString().split('T')[0]
+      const today = todayDhaka()
 
       const [totalRes, calledRes, dueRes] = await Promise.all([
         supabase.from('members').select('id', { count: 'exact', head: true }).eq('vo_number', voNumber),

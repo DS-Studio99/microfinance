@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { MdClose, MdSave, MdPerson } from 'react-icons/md'
+import { todayDhaka } from '../lib/date'
 
 const CollectionFormModal = ({ isOpen, onClose, onSubmit, voGroups }) => {
   const [formData, setFormData] = useState({
     member_id: '',
     vo_number: '',
-    transaction_date: new Date().toISOString().split('T')[0],
+    transaction_date: todayDhaka(),
     prev_savings: '',
     current_savings: '',
     prev_installment: '',
@@ -23,7 +24,7 @@ const CollectionFormModal = ({ isOpen, onClose, onSubmit, voGroups }) => {
       setFormData({
         member_id: '',
         vo_number: '',
-        transaction_date: new Date().toISOString().split('T')[0],
+        transaction_date: todayDhaka(),
         prev_savings: '',
         current_savings: '',
         prev_installment: '',
