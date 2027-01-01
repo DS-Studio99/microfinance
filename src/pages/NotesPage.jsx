@@ -6,6 +6,7 @@ import {
   MdCheck, MdClose, MdPushPin, MdColorLens, MdEdit
 } from 'react-icons/md'
 import DeleteConfirmModal from '../components/DeleteConfirmModal'
+import { useAuthStore, canEditRow, canDeleteRow } from '../store/authStore'
 
 const COLORS = [
   { bg: '#fef3c7', border: '#fde68a' }, // yellow
@@ -18,6 +19,7 @@ const COLORS = [
 
 const NotesPage = () => {
   const navigate = useNavigate()
+  const authState = useAuthStore()
   const [notes, setNotes] = useState([])
   const [loading, setLoading] = useState(true)
   const [editingNote, setEditingNote] = useState(null) // null = not editing, {} = new note, {...} = existing
@@ -254,6 +256,7 @@ const NotesPage = () => {
                     {new Date(note.created_at).toLocaleDateString('bn-BD')}
                   </span>
                   <div style={{ display: 'flex', gap: 6 }}>
+                    {canEditRow(authState, note) && (
                     <button 
                       onClick={() => setEditingNote(note)}
                       style={{ background: 'rgba(15,23,42,0.06)', color: '#0f172a', border: 'none', borderRadius: 8, width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', transition: 'background 0.2s' }}
@@ -262,6 +265,8 @@ const NotesPage = () => {
                     >
                       <MdEdit style={{ fontSize: 16 }} />
                     </button>
+                    )}
+                    {canDeleteRow(authState, note) && (
                     <button 
                       onClick={() => setDeleteNoteData(note)}
                       style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: 'none', borderRadius: 8, width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', transition: 'background 0.2s' }}
@@ -270,6 +275,7 @@ const NotesPage = () => {
                     >
                       <MdDelete style={{ fontSize: 16 }} />
                     </button>
+                    )}
                   </div>
                 </div>
               </div>

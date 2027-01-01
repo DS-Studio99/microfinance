@@ -6,7 +6,7 @@ import {
   MdEventAvailable, MdSchedule, MdNotes, MdVerified,
 } from 'react-icons/md'
 import { RiWhatsappFill } from 'react-icons/ri'
-import { useSettingsStore } from '../store/settingsStore'
+import { useAuthStore, canEditRow, canDeleteRow } from '../store/authStore'
 
 // ─────────────────────────────────────────
 // Helpers
@@ -218,7 +218,9 @@ const ThreeDotMenu = ({ onEdit, onDelete, allowEdit, allowDelete }) => {
 // Main Ultra-Compact MemberCard
 // ─────────────────────────────────────────
 const MemberCard = ({ member, onEdit, onDelete, onToggleDue, onToggleCalled, onMarkPaid, onToggleConfirmed, onToggleLatePayer }) => {
-  const { allowEdit, allowDelete } = useSettingsStore()
+  const authState = useAuthStore()
+  const allowEdit = canEditRow(authState, member)
+  const allowDelete = canDeleteRow(authState, member)
   const today = new Date().toISOString().split('T')[0]
   const isToday = member.loan_payment_date === today
   const daysOverdue = getDaysOverdue(member.loan_payment_date)

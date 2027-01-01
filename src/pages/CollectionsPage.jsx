@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react'
 import { MdAdd, MdCheckCircle, MdPendingActions, MdPhone, MdDelete, MdHistory, MdBook, MdBookmarkAdd, MdMoreVert, MdEdit } from 'react-icons/md'
 import { useCollections } from '../hooks/useCollections'
 import { useVOGroups } from '../hooks/useVOGroups'
-import { useSettingsStore } from '../store/settingsStore'
+import { useAuthStore, canDeleteRow } from '../store/authStore'
 import CollectionFormModal from '../components/CollectionFormModal'
 
 /* ── 3-dot menu for Collection card ── */
@@ -152,7 +152,7 @@ const CollectionCard = ({ data, onComplete, onDelete, onToggleKhata, allowDelete
 const CollectionsPage = () => {
   const { pendingCollections, completedCollections, loading, addCollection, markAsCompleted, deleteCollection, updateKhataStatus } = useCollections()
   const { activeVoGroups: voGroups } = useVOGroups()
-  const { allowDelete } = useSettingsStore()
+  const authState = useAuthStore()
   const [activeTab, setActiveTab] = useState('pending')
   const [showAdd, setShowAdd] = useState(false)
 
@@ -225,7 +225,7 @@ const CollectionsPage = () => {
                 onComplete={markAsCompleted}
                 onDelete={deleteCollection}
                 onToggleKhata={updateKhataStatus}
-                allowDelete={allowDelete}
+                allowDelete={canDeleteRow(authState, c)}
               />
             ))}
           </div>

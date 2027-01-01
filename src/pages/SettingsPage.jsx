@@ -2,10 +2,20 @@ import React, { useState, useRef, useEffect } from 'react'
 import { MdSettings, MdEditDocument, MdSecurity, MdDelete, MdCloudDownload, MdCloudUpload, MdWarning, MdHistory, MdRestore } from 'react-icons/md'
 import { supabase } from '../lib/supabase'
 import { getCloudBackups, fetchCloudBackupData, restoreDataToDB, generateBackupData, uploadBackupToCloud } from '../lib/backupService'
-import { useSettingsStore } from '../store/settingsStore'
+import { useAuthStore, selectIsAdmin, updateOwnToggles } from '../store/authStore'
 
 const SettingsPage = () => {
-  const { allowEdit, allowDelete, toggleAllowEdit, toggleAllowDelete } = useSettingsStore()
+  const isAdmin = useAuthStore(selectIsAdmin)
+  const allowEdit = useAuthStore((state) => state.allowOwnEdit)
+  const allowDelete = useAuthStore((state) => state.allowOwnDelete)
+  const toggleAllowEdit = async () => {
+    const { error } = await updateOwnToggles({ allowOwnEdit: !allowEdit })
+    if (error) alert('সেটিং সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।')
+  }
+  const toggleAllowDelete = async () => {
+    const { error } = await updateOwnToggles({ allowOwnDelete: !allowDelete })
+    if (error) alert('সেটিং সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।')
+  }
   const [backupLoading, setBackupLoading] = useState(false)
   const [restoreLoading, setRestoreLoading] = useState(false)
   const [cloudBackups, setCloudBackups] = useState([])
@@ -29,6 +39,7 @@ const SettingsPage = () => {
   }, [])
 
   const handleBackup = async () => {
+    if (!isAdmin) return alert('শুধু admin ব্যাকআপ নিতে পারবেন।')
     setBackupLoading(true)
     try {
       const tables = ['vo_groups', 'members', 'collections', 'loan_applications', 'book_collections', 'notes']
@@ -68,6 +79,7 @@ const SettingsPage = () => {
   }
 
   const handleRestore = async (event) => {
+    if (!isAdmin) { event.target.value = ''; return alert('শুধু admin রিস্টোর করতে পারবেন।') }
     const file = event.target.files[0]
     if (!file) return
 
@@ -118,6 +130,7 @@ const SettingsPage = () => {
   }
 
   const handleInstantCloudBackup = async () => {
+    if (!isAdmin) return alert('শুধু admin ব্যাকআপ নিতে পারবেন।')
     setBackupLoading(true)
     try {
       const todayStr = new Date().toISOString().split('T')[0]
@@ -138,6 +151,7 @@ const SettingsPage = () => {
   }
 
   const handleCloudRestore = async (fileName) => {
+    if (!isAdmin) return alert('শুধু admin রিস্টোর করতে পারবেন।')
     if (!window.confirm(`আপনি কি নিশ্চিত যে আপনি '${fileName}' থেকে ডাটা রিস্টোর করতে চান? এটি সাইটের বর্তমান ডাটা ওভাররাইট করবে!`)) return
     
     setRestoreLoading(true)
@@ -181,7 +195,7 @@ const SettingsPage = () => {
           <div style={{ flex: 1 }}>
             <h3 style={{ fontSize: 16, fontWeight: 700, color: '#1e293b', fontFamily: "'Hind Siliguri', sans-serif" }}>ডাটা সম্পাদনা ও মুছে ফেলা</h3>
             <p style={{ fontSize: 12.5, color: '#64748b', fontFamily: "'Hind Siliguri', sans-serif", marginTop: 4, lineHeight: 1.5 }}>
-              এই অপশনগুলি বন্ধ করলে সাধারণ ব্যবহারকারীরা মেম্বার ও ভিও (VO) এর তথ্য সম্পাদনা (Edit) বা মুছে (Delete) ফেলতে পারবেন না।
+              প্রতিটি ইউজার শুধু নিজের যোগ করা ডাটা এডিট/ডিলিট করতে পারবে, অন্য ইউজারের ডাটা কখনোই নয়। এই টগল দিয়ে আপনি নিজের ডাটার এডিট/ডিলিট অন/অফ করতে পারবেন — অফ থাকলে নিজের ডাটাও এডিট/ডিলিট হবে না।
             </p>
           </div>
         </div>
@@ -198,7 +212,7 @@ const SettingsPage = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <MdEditDocument style={{ fontSize: 20, color: allowEdit ? '#22c55e' : '#94a3b8' }} />
               <span style={{ fontSize: 14, fontWeight: 600, color: '#334155', fontFamily: "'Hind Siliguri', sans-serif" }}>
-                ডাটা এডিট অনাবেল করুন
+                নিজের ডাটা এডিট করতে পারব
               </span>
             </div>
             
@@ -230,7 +244,7 @@ const SettingsPage = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <MdDelete style={{ fontSize: 20, color: allowDelete ? '#ef4444' : '#94a3b8' }} />
               <span style={{ fontSize: 14, fontWeight: 600, color: '#334155', fontFamily: "'Hind Siliguri', sans-serif" }}>
-                ডাটা ডিলিট অনাবেল করুন
+                নিজের ডাটা ডিলিট করতে পারব
               </span>
             </div>
             
