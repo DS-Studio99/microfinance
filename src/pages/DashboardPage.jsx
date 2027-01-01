@@ -11,6 +11,7 @@ import {
 import { RiShieldCheckLine } from 'react-icons/ri'
 import { HiSparkles } from 'react-icons/hi2'
 import CashCalculator from '../components/CashCalculator'
+import { bengaliDigits, currentYearDhaka } from '../lib/date'
 
 /* ── Animated number counter ── */
 const Counter = ({ target, loading }) => {
@@ -160,6 +161,7 @@ const DashboardPage = () => {
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'শুভ সকাল' : hour < 17 ? 'শুভ বিকেল' : 'শুভ সন্ধ্যা'
   const today = new Date().toLocaleDateString('bn-BD', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+  const currentYearLabel = bengaliDigits(stats.currentYear || currentYearDhaka())
 
   const statCards = [
     { title: 'মোট সদস্য সংখ্যা', value: stats.totalMembers, icon: MdPeople, g1: '#2563eb', g2: '#1d4ed8', glow: '#2563eb', badge: 'সদস্য', onClick: () => navigate('/members'), delay: 0 },
@@ -300,13 +302,13 @@ const DashboardPage = () => {
             delay={0.35}
           />
           <StatCard
-            title="২০২৬ সালের কিস্তি"
-            value={stats.total2026KistiCount || 0}
-            subInfo={`(${stats.kisti2026List?.length || 0} জন)`}
+            title={`${currentYearLabel} সালের কিস্তি`}
+            value={stats.totalCurrentYearKistiCount || 0}
+            subInfo={`(${stats.currentYearKistiList?.length || 0} জন)`}
             icon={MdSchedule}
             g1="#d97706" g2="#b45309" glow="#d97706"
-            badge="২০২৬ সাল"
-            onClick={() => navigate('/kisti-2026')}
+            badge={`${currentYearLabel} সাল`}
+            onClick={() => navigate('/kisti-current-year')}
             loading={loading}
             delay={0.4}
           />
