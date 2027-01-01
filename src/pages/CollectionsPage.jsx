@@ -4,6 +4,7 @@ import { useCollections } from '../hooks/useCollections'
 import { useVOGroups } from '../hooks/useVOGroups'
 import { useAuthStore, canDeleteRow } from '../store/authStore'
 import CollectionFormModal from '../components/CollectionFormModal'
+import { DHAKA_TIME_ZONE } from '../lib/date'
 
 /* ── 3-dot menu for Collection card ── */
 const CollectionMenu = ({ onDelete, allowDelete }) => {
@@ -75,7 +76,7 @@ const CollectionCard = ({ data, onComplete, onDelete, onToggleKhata, allowDelete
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
             <div style={{ background: isPending ? '#fef3c7' : '#dcfce7', color: isPending ? '#b45309' : '#166534', padding: '2px 8px', borderRadius: 12, fontSize: 11, fontWeight: 700, fontFamily: "'Hind Siliguri', sans-serif" }}>
-              {new Date(data.transaction_date).toLocaleDateString('bn-BD')}
+              {new Date(data.transaction_date).toLocaleDateString('bn-BD', { timeZone: DHAKA_TIME_ZONE })}
             </div>
             <div style={{
               background: khataWritten ? '#dcfce7' : '#fef3c7',

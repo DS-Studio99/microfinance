@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import toast from 'react-hot-toast'
+import { todayDhaka } from '../lib/date'
 
 export const useMembers = (voNumber = null) => {
   const [members, setMembers] = useState([])
@@ -23,7 +24,7 @@ export const useMembers = (voNumber = null) => {
       const { data, error: fetchError } = await query
       if (fetchError) throw fetchError
 
-      const today = new Date().toISOString().split('T')[0]
+      const today = todayDhaka()
 
       // Client-side auto-overdue: find members whose payment date has passed
       // and are not yet cleared and not yet marked due
@@ -167,7 +168,7 @@ export const useMembers = (voNumber = null) => {
         expected_payment_date: null,
         is_due: false,
         is_called: false,
-        last_paid_date: new Date().toISOString().split('T')[0],
+        last_paid_date: todayDhaka(),
         updated_at: new Date().toISOString()
       }
 

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useVOGroups } from '../hooks/useVOGroups'
 import { formatDate, formatMoney } from '../components/MemberCard'
+import { currentYearMonthDhaka } from '../lib/date'
 import {
   MdArrowBack, MdGroups, MdPeople,
   MdPhone, MdAttachMoney, MdCalendarToday,
@@ -184,8 +185,7 @@ const FirstKistiPage = () => {
 
       if (error) throw error
 
-      const today = new Date()
-      const currentYM = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
+      const currentYM = currentYearMonthDhaka()
 
       const list = []
       ;(data || []).forEach(m => {

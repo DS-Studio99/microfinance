@@ -9,6 +9,7 @@ import {
 } from 'react-icons/md'
 import LoanFormModal from '../components/LoanFormModal'
 import { useAuthStore, canEditRow, canDeleteRow } from '../store/authStore'
+import { DHAKA_TIME_ZONE } from '../lib/date'
 
 const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmText, confirmColor, loading }) => {
   if (!isOpen) return null
@@ -36,7 +37,7 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmText,
 const LoanCard = ({ loan, onEdit, onDelete, onComplete, canEdit, canDelete }) => {
   const [expanded, setExpanded] = useState(false)
   const isPending = loan.status === 'pending'
-  const date = new Date(loan.created_at).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric' })
+  const date = new Date(loan.created_at).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric', timeZone: DHAKA_TIME_ZONE })
 
   const DetailItem = ({ label, value, icon: Icon }) => (
     <div style={{ background: '#f8fafc', borderRadius: 10, padding: '8px 12px' }}>

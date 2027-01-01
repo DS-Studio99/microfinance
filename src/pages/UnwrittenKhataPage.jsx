@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { MdBook, MdBookmarkAdd, MdPerson, MdPhone, MdCheckCircle, MdGroups, MdArrowBack } from 'react-icons/md'
 import { useNavigate } from 'react-router-dom'
 import { useCollections } from '../hooks/useCollections'
+import { DHAKA_TIME_ZONE } from '../lib/date'
 
 const UnwrittenKhataPage = () => {
   const navigate = useNavigate()
@@ -142,7 +143,7 @@ const UnwrittenKhataPage = () => {
                               </p>
                               <p style={{ fontSize: 12, color: '#64748b', fontFamily: "'Hind Siliguri', sans-serif", margin: 0 }}>
                                 সদস্য নং: #{m.member_number || '--'} &nbsp;•&nbsp;
-                                {new Date(c.transaction_date).toLocaleDateString('bn-BD')}
+                                {new Date(c.transaction_date).toLocaleDateString('bn-BD', { timeZone: DHAKA_TIME_ZONE })}
                                 {c.bkash_number && (
                                   <span style={{ color: '#be123c', marginLeft: 4 }}>
                                     <MdPhone style={{ fontSize: 11, verticalAlign: 'middle' }} /> {c.bkash_number}
