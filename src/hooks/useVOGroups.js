@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
 import toast from 'react-hot-toast'
+import { currentYearDhaka, currentYearMonthDhaka } from '../lib/date'
 
 export const useVOGroups = () => {
   const [voGroups, setVoGroups] = useState([])
@@ -147,10 +148,11 @@ export const useDashboardStats = () => {
     latePayers: 0,
     firstKistiCount: 0,
     secondKistiCount: 0,
-    total2026KistiCount: 0,
+    totalCurrentYearKistiCount: 0,
+    currentYear: currentYearDhaka(),
     firstKistiList: [],
     secondKistiList: [],
-    kisti2026List: [],
+    currentYearKistiList: [],
   })
   const [loading, setLoading] = useState(true)
 
@@ -322,12 +324,12 @@ export const useDashboardStats = () => {
         unwrittenKhata = count || 0
       } catch (e) { console.warn('unwritten khata fetch failed') }
 
-      // Fetch members for 1st, 2nd, 2026 & last kisti stats
+      // Fetch members for 1st, 2nd, current-year & last kisti stats
       let firstKistiList = []
       let secondKistiList = []
-      let kisti2026List = []
+      let currentYearKistiList = []
       let lastKistiList = []
-      let total2026KistiCount = 0
+      let totalCurrentYearKistiCount = 0
 
       try {
         const { data: allMemb, error: membErr } = await supabase.from('members').select('*')
@@ -335,7 +337,8 @@ export const useDashboardStats = () => {
           console.warn('Kisti members query error:', membErr)
         }
 
-        const currentYM = `${todayObj.getFullYear()}-${String(todayObj.getMonth() + 1).padStart(2, '0')}`
+        const currentYear = currentYearDhaka()
+        const currentYM = currentYearMonthDhaka()
 
         const safeAddMonths = (baseDate, months) => {
           try {
@@ -409,26 +412,27 @@ export const useDashboardStats = () => {
               }
             }
 
-            // 2026 kisti: loans disbursed in 2026, count unpaid installments up to current month
-            if (disbDate.getFullYear() === 2026) {
-              let count2026 = 0
-              const dates2026 = []
+            // Current-year kisti: loans disbursed in the current (Asia/Dhaka)
+            // year, count unpaid installments of this year up to current month
+            if (disbDate.getFullYear() === currentYear) {
+              let countCurrentYear = 0
+              const datesCurrentYear = []
               for (let i = 1; i <= 12; i++) {
                 const kistiDate = safeAddMonths(disbDate, i)
                 if (!kistiDate) continue
                 const kistiYM = kistiDate.substring(0, 7)
                 if (kistiYM > currentYM) break
-                if (kistiDate.substring(0, 4) === '2026') {
+                if (Number(kistiDate.substring(0, 4)) === currentYear) {
                   const paidMonth = member.last_paid_date && String(member.last_paid_date).substring(0, 7) === kistiYM
                   if (!paidMonth) {
-                    count2026++
-                    dates2026.push(kistiDate)
+                    countCurrentYear++
+                    datesCurrentYear.push(kistiDate)
                   }
                 }
               }
-              if (count2026 > 0) {
-                kisti2026List.push({ ...member, loan_disbursement_date: disbDateStr, count2026, dates2026 })
-                total2026KistiCount += count2026
+              if (countCurrentYear > 0) {
+                currentYearKistiList.push({ ...member, loan_disbursement_date: disbDateStr, countCurrentYear, datesCurrentYear })
+                totalCurrentYearKistiCount += countCurrentYear
               }
             }
           } catch (memberErr) {
@@ -437,7 +441,7 @@ export const useDashboardStats = () => {
           }
         })
 
-        console.log('[Dashboard Kisti Stats] 1st:', firstKistiList.length, '2nd:', secondKistiList.length, '2026:', total2026KistiCount, 'Last:', lastKistiList.length, 'CurrentYM:', currentYM, 'TotalMembers fetched:', (allMemb || []).length)
+        console.log('[Dashboard Kisti Stats] 1st:', firstKistiList.length, '2nd:', secondKistiList.length, 'CurrentYear:', totalCurrentYearKistiCount, 'Last:', lastKistiList.length, 'CurrentYM:', currentYM, 'TotalMembers fetched:', (allMemb || []).length)
       } catch (e) {
         console.warn('Installment stats fetch failed:', e)
       }
@@ -465,11 +469,12 @@ export const useDashboardStats = () => {
         latePayers,
         firstKistiCount: firstKistiList.length,
         secondKistiCount: secondKistiList.length,
-        total2026KistiCount,
+        totalCurrentYearKistiCount,
+        currentYear: currentYearDhaka(),
         lastKistiCount: lastKistiList.length,
         firstKistiList,
         secondKistiList,
-        kisti2026List,
+        currentYearKistiList,
         lastKistiList,
       })
     } catch (err) {

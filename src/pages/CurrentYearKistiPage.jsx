@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useVOGroups } from '../hooks/useVOGroups'
 import { formatDate, formatMoney } from '../components/MemberCard'
+import { bengaliDigits, currentYearDhaka, currentYearMonthDhaka } from '../lib/date'
 import {
   MdArrowBack, MdGroups, MdPeople,
   MdPhone, MdAttachMoney, MdCalendarToday,
@@ -24,7 +25,7 @@ const addMonthsToDate = (baseDate, monthsToAdd) => {
 }
 
 // ── Single Member Row ───────────────────────────────────
-const Kisti2026MemberRow = ({ member }) => {
+const CurrentYearKistiMemberRow = ({ member, yearLabel }) => {
   return (
     <div style={{
       display: 'grid',
@@ -73,7 +74,7 @@ const Kisti2026MemberRow = ({ member }) => {
       </div>
       <div style={{ textAlign: 'right', flexShrink: 0 }}>
         <span style={{ background: '#fce7f3', color: '#be185d', padding: '4px 10px', borderRadius: 10, fontSize: 11, fontWeight: 800, fontFamily: "'Hind Siliguri', sans-serif", display: 'inline-block' }}>
-          ২০২৬ এ {member.count2026} টি কিস্তি
+          {yearLabel} এ {member.countCurrentYear} টি কিস্তি
         </span>
       </div>
     </div>
@@ -81,11 +82,11 @@ const Kisti2026MemberRow = ({ member }) => {
 }
 
 // ── VO Accordion Card ───────────────────────────────────
-const VOKisti2026Card = ({ vo, members, idx, navigateToVO }) => {
+const VOCurrentYearKistiCard = ({ vo, members, idx, navigateToVO, yearLabel }) => {
   const [expanded, setExpanded] = useState(false)
 
   const totalVOInstallments = useMemo(() =>
-    members.reduce((sum, m) => sum + (m.count2026 || 0), 0),
+    members.reduce((sum, m) => sum + (m.countCurrentYear || 0), 0),
     [members]
   )
 
@@ -165,7 +166,7 @@ const VOKisti2026Card = ({ vo, members, idx, navigateToVO }) => {
       {/* Member list */}
       {expanded && (
         <div>
-          {members.map(m => <Kisti2026MemberRow key={m.id} member={m} />)}
+          {members.map(m => <CurrentYearKistiMemberRow key={m.id} member={m} yearLabel={yearLabel} />)}
         </div>
       )}
     </div>
@@ -173,7 +174,9 @@ const VOKisti2026Card = ({ vo, members, idx, navigateToVO }) => {
 }
 
 // ── Main Page ───────────────────────────────────────────
-const Kisti2026Page = () => {
+const CurrentYearKistiPage = () => {
+  const currentYear = currentYearDhaka()
+  const yearLabel = bengaliDigits(currentYear)
   const navigate = useNavigate()
   const { voGroups, disabledVoNumbers } = useVOGroups()
   const [members, setMembers] = useState([])
@@ -189,9 +192,8 @@ const Kisti2026Page = () => {
 
       if (error) throw error
 
-      const today = new Date()
-      const currentYear = today.getFullYear()
-      const currentYM = `${currentYear}-${String(today.getMonth() + 1).padStart(2, '0')}`
+      const currentYear = currentYearDhaka()
+      const currentYM = currentYearMonthDhaka()
 
       const list = []
       ;(data || []).forEach(m => {
@@ -225,34 +227,34 @@ const Kisti2026Page = () => {
         }
 
         const d = parseDisbursementDate(m.loan_disbursement_date)
-        if (!d || d.getFullYear() !== 2026) return
+        if (!d || d.getFullYear() !== currentYear) return
         const disbDateStr = m.loan_disbursement_date
 
-        // Count installments from disbursement+1 month up to current month (Jan 2026 – currentYM)
-        // that are DUE (not paid)
-        let count2026 = 0
-        const dates2026 = []
+        // Count installments from disbursement+1 month up to current month
+        // (current year only) that are DUE (not paid)
+        let countCurrentYear = 0
+        const datesCurrentYear = []
         for (let i = 1; i <= 12; i++) {
           const kistiDateStr = addMonthsToDate(d, i)
           const kistiYM = kistiDateStr.substring(0, 7) // 'YYYY-MM'
           // Only count kisti up to current month (compare YYYY-MM correctly)
           if (kistiYM > currentYM) break
-          if (kistiDateStr.startsWith('2026')) {
+          if (Number(kistiDateStr.substring(0, 4)) === currentYear) {
             const paidThisMonth = m.last_paid_date && m.last_paid_date.startsWith(kistiYM)
             if (!paidThisMonth) {
-              count2026++
-              dates2026.push(kistiDateStr)
+              countCurrentYear++
+              datesCurrentYear.push(kistiDateStr)
             }
           }
         }
-        if (count2026 > 0) {
-          list.push({ ...m, loan_disbursement_date: disbDateStr, count2026, dates2026 })
+        if (countCurrentYear > 0) {
+          list.push({ ...m, loan_disbursement_date: disbDateStr, countCurrentYear, datesCurrentYear })
         }
       })
 
       setMembers(list)
     } catch (err) {
-      console.error('2026 kisti fetch error:', err)
+      console.error('Current-year kisti fetch error:', err)
     } finally {
       setLoading(false)
     }
@@ -273,7 +275,7 @@ const Kisti2026Page = () => {
   }, [members, search, disabledVoNumbers])
 
   const totalInstallmentsCount = useMemo(() =>
-    filteredMembers.reduce((sum, m) => sum + (m.count2026 || 0), 0),
+    filteredMembers.reduce((sum, m) => sum + (m.countCurrentYear || 0), 0),
     [filteredMembers]
   )
 
@@ -304,10 +306,10 @@ const Kisti2026Page = () => {
         </button>
         <div style={{ flex: 1 }}>
           <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', fontFamily: "'Hind Siliguri', sans-serif" }}>
-            ২০২৬ সালের কিস্তি রিপোর্ট
+            {yearLabel} সালের কিস্তি রিপোর্ট
           </h1>
           <p style={{ fontSize: 13, color: '#64748b', fontFamily: "'Hind Siliguri', sans-serif", marginTop: 2 }}>
-            ২০২৬ সালে সক্রিয় ঋণের কিস্তি সংখ্যার ভিও-ভিত্তিক রিপোর্ট
+            {yearLabel} সালে বিতরণ করা ঋণের কিস্তি সংখ্যার ভিও-ভিত্তিক রিপোর্ট
           </p>
         </div>
         <button
@@ -324,7 +326,7 @@ const Kisti2026Page = () => {
       {!loading && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, marginBottom: '1.25rem' }}>
           {[
-            { icon: MdSchedule, label: '২০২৬ এ মোট কিস্তি', value: totalInstallmentsCount, g1: '#d97706', g2: '#b45309' },
+            { icon: MdSchedule, label: `${yearLabel} এ মোট কিস্তি`, value: totalInstallmentsCount, g1: '#d97706', g2: '#b45309' },
             { icon: MdPeople, label: 'সদস্য সংখ্যা', value: filteredMembers.length, g1: '#ec4899', g2: '#be185d' },
             { icon: MdGroups, label: 'ভিও সংখ্যা', value: byVO.length, g1: '#4f46e5', g2: '#3730a3' },
           ].map(({ icon: IC, label, value, g1, g2 }) => (
@@ -368,13 +370,13 @@ const Kisti2026Page = () => {
       ) : byVO.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '4rem 1rem', background: '#fff', borderRadius: 20, border: '1px solid #e2e8f0' }}>
           <p style={{ fontSize: 15, fontWeight: 700, color: '#64748b', fontFamily: "'Hind Siliguri', sans-serif" }}>
-            ২০২৬ সালে কোনো কিস্তি পাওয়া যায়নি
+            {yearLabel} সালে কোনো কিস্তি পাওয়া যায়নি
           </p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {byVO.map(({ voNum, members: mems, vo }, idx) => (
-            <VOKisti2026Card key={voNum} vo={vo} members={mems} idx={idx} navigateToVO={(num) => navigate(`/vo/${num}`)} />
+            <VOCurrentYearKistiCard key={voNum} vo={vo} members={mems} idx={idx} yearLabel={yearLabel} navigateToVO={(num) => navigate(`/vo/${num}`)} />
           ))}
         </div>
       )}
@@ -382,4 +384,4 @@ const Kisti2026Page = () => {
   )
 }
 
-export default Kisti2026Page
+export default CurrentYearKistiPage

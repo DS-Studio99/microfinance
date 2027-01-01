@@ -24,7 +24,7 @@ import LatePayersPage from './pages/LatePayersPage'
 import NextWeekKistiPage from './pages/NextWeekKistiPage'
 import FirstKistiPage from './pages/FirstKistiPage'
 import SecondKistiPage from './pages/SecondKistiPage'
-import Kisti2026Page from './pages/Kisti2026Page'
+import CurrentYearKistiPage from './pages/CurrentYearKistiPage'
 import LastKistiPage from './pages/LastKistiPage'
 
 // Protected Route wrapper
@@ -140,7 +140,9 @@ const App = () => {
             <Route path="late-payers" element={<LatePayersPage />} />
             <Route path="first-kisti" element={<FirstKistiPage />} />
             <Route path="second-kisti" element={<SecondKistiPage />} />
-            <Route path="kisti-2026" element={<Kisti2026Page />} />
+            <Route path="kisti-current-year" element={<CurrentYearKistiPage />} />
+            {/* পুরোনো route: bookmark/লিংক যেন ভেঙে না যায় */}
+            <Route path="kisti-2026" element={<Navigate to="/kisti-current-year" replace />} />
             <Route path="last-kisti" element={<LastKistiPage />} />
           </Route>
 
