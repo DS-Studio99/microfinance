@@ -8,6 +8,7 @@ import {
   MdKeyboardArrowDown, MdKeyboardArrowUp, MdPhone, MdLocationOn, MdInfo, MdClose, MdWarning, MdCalendarToday
 } from 'react-icons/md'
 import LoanFormModal from '../components/LoanFormModal'
+import { useAuthStore, canEditRow, canDeleteRow } from '../store/authStore'
 
 const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmText, confirmColor, loading }) => {
   if (!isOpen) return null
@@ -32,7 +33,7 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmText,
   )
 }
 
-const LoanCard = ({ loan, onEdit, onDelete, onComplete }) => {
+const LoanCard = ({ loan, onEdit, onDelete, onComplete, canEdit, canDelete }) => {
   const [expanded, setExpanded] = useState(false)
   const isPending = loan.status === 'pending'
   const date = new Date(loan.created_at).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric' })
@@ -117,6 +118,7 @@ const LoanCard = ({ loan, onEdit, onDelete, onComplete }) => {
             <MdCheckCircle style={{ fontSize: 16 }} /> কমপ্লিট করুন
           </button>
         )}
+        {canEdit && (
         <button 
           onClick={() => onEdit(loan)}
           style={{ width: 42, height: 42, background: '#f1f5f9', color: '#475569', border: 'none', borderRadius: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
@@ -124,6 +126,8 @@ const LoanCard = ({ loan, onEdit, onDelete, onComplete }) => {
         >
           <MdEdit style={{ fontSize: 18 }} />
         </button>
+        )}
+        {canDelete && (
         <button 
           onClick={() => onDelete(loan)}
           style={{ width: 42, height: 42, background: '#fef2f2', color: '#dc2626', border: '1.5px solid #fecaca', borderRadius: 10, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
@@ -131,6 +135,7 @@ const LoanCard = ({ loan, onEdit, onDelete, onComplete }) => {
         >
           <MdDelete style={{ fontSize: 18 }} />
         </button>
+        )}
       </div>
     </div>
   )
@@ -138,6 +143,7 @@ const LoanCard = ({ loan, onEdit, onDelete, onComplete }) => {
 
 const NewLoanPage = () => {
   const navigate = useNavigate()
+  const authState = useAuthStore()
   const [activeTab, setActiveTab] = useState('pending')
   const [loans, setLoans] = useState([])
   const [voGroups, setVoGroups] = useState([])
@@ -323,6 +329,8 @@ const NewLoanPage = () => {
               onEdit={(data) => { setEditLoan(data); setShowModal(true) }}
               onDelete={setConfirmDelete}
               onComplete={setConfirmComplete}
+              canEdit={canEditRow(authState, l)}
+              canDelete={canDeleteRow(authState, l)}
             />
           ))}
         </div>

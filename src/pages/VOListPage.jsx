@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useVOGroups } from '../hooks/useVOGroups'
 import { supabase } from '../lib/supabase'
 import { MdAdd, MdGroups, MdPeople, MdArrowForward, MdClose, MdDelete, MdSearch, MdEdit, MdCalendarToday, MdMoreVert, MdToggleOn, MdToggleOff } from 'react-icons/md'
-import { useSettingsStore } from '../store/settingsStore'
+import { useAuthStore, canEditRow, canDeleteRow } from '../store/authStore'
 import { useEffect } from 'react'
 import toast from 'react-hot-toast'
 
@@ -255,7 +255,7 @@ const ModalHeader = ({ icon, title, onClose }) => (
 const VOListPage = () => {
   const navigate = useNavigate()
   const { voGroups, loading, addVOGroup, updateVOGroup, deleteVOGroup, toggleVODisabled } = useVOGroups()
-  const { allowEdit, allowDelete } = useSettingsStore()
+  const authState = useAuthStore()
   const [memberCounts, setMemberCounts] = useState({})
 
   const [showAddModal, setShowAddModal] = useState(false)
@@ -378,8 +378,8 @@ const VOListPage = () => {
                 vo={vo}
                 memberCount={memberCounts[vo.vo_number] || 0}
                 idx={idx}
-                allowEdit={allowEdit}
-                allowDelete={allowDelete}
+                allowEdit={canEditRow(authState, vo)}
+                allowDelete={canDeleteRow(authState, vo)}
                 onClick={() => navigate(`/vo/${vo.vo_number}`)}
                 onToggleDisable={() => toggleVODisabled(vo.id, !vo.is_disabled)}
                 onEdit={() => { 
