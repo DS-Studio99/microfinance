@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Full launcher icon as vector (pre-API-26 fallback; API 26+ uses the
+     adaptive icon in mipmap-anydpi-v26). Navy background, pale mint circle
+     top-right, emerald ascending bars, gold trend line. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Navy background -->
+    <path
+        android:fillColor="#0A1628"
+        android:pathData="M0,0 h108 v108 h-108 z"/>
+
+    <!-- Pale mint circle, cropped by the top-right corner -->
+    <path
+        android:fillColor="#DFF5E9"
+        android:pathData="M56,4 a36,36 0 1,0 72,0 a36,36 0 1,0 -72,0 z"/>
+
+    <!-- Bars -->
+    <path
+        android:fillColor="#0FA47A"
+        android:pathData="M39,61 h6 a4,4 0 0 1 4,4 v21 a4,4 0 0 1 -4,4 h-6 a4,4 0 0 1 -4,-4 v-21 a4,4 0 0 1 4,-4 z"/>
+    <path
+        android:fillColor="#0DB287"
+        android:pathData="M60,49 h6 a4,4 0 0 1 4,4 v33 a4,4 0 0 1 -4,4 h-6 a4,4 0 0 1 -4,-4 v-33 a4,4 0 0 1 4,-4 z"/>
+    <path
+        android:fillColor="#71E6B8"
+        android:pathData="M81,33 h6 a4,4 0 0 1 4,4 v49 a4,4 0 0 1 -4,4 h-6 a4,4 0 0 1 -4,-4 v-49 a4,4 0 0 1 4,-4 z"/>
+
+    <!-- Gold trend line -->
+    <path
+        android:strokeColor="#D9C07A"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M34,58 L88,25"/>
+
+    <!-- Trend dots -->
+    <path
+        android:fillColor="#D9C07A"
+        android:pathData="M31,58 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 z"/>
+    <path
+        android:fillColor="#D9C07A"
+        android:pathData="M58,41.5 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 z"/>
+    <path
+        android:fillColor="#D9C07A"
+        android:pathData="M85,25 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 z"/>
+</vector>

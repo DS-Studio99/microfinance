@@ -39,8 +39,6 @@ flutter test      # logic unit test (kisti/date/dashboard হিসাব)
 flutter analyze
 ```
 
-## Note: launcher icons
+## Launcher icon
 
-GitHub upload-এর সীমাবদ্ধতার কারণে `android/app/src/main/res/mipmap-*/ic_launcher*.png` (১৫টি PNG icon) এই folder-এ নেই। Build-এর আগে icon ফিরিয়ে আনতে হবে — যেমন `flutter_launcher_icons` package দিয়ে নিজের icon থেকে generate করা, অথবা তৈরি APK থেকে `res/mipmap-*` icon গুলো copy করা। Icon ছাড়া build ব্যর্থ হতে পারে।
-
-প্রথমবার: `flutter pub get` চালিয়ে তারপর উপরের build command।
+Icon পুরোপুরি vector XML দিয়ে বানানো (`android/app/src/main/res/drawable/ic_launcher.xml` ও `ic_launcher_foreground.xml`, adaptive icon `mipmap-anydpi-v26/`) — কোনো PNG/binary ফাইল লাগে না, clone করেই build করা যাবে।
