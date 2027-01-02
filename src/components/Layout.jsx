@@ -1,6 +1,7 @@
-import React, { useState } from 'react'
+import React, { useState, lazy, Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
 import Navbar from './Navbar'
+const AiAssistant = lazy(() => import('./AiAssistant'))
 import BrandEmblem from './BrandEmblem'
 import { MdMenu } from 'react-icons/md'
 
@@ -107,6 +108,9 @@ const Layout = () => {
           <Outlet />
         </div>
       </main>
+
+      {/* ── AI সহকারী FAB ── */}
+      <Suspense fallback={null}><AiAssistant /></Suspense>
     </div>
   )
 }
