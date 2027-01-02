@@ -116,20 +116,20 @@ const BrandEmblem = ({ size = 112, variant = 'login' }) => {
         >
           <defs>
             <linearGradient id={`bar-${uid}`} x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stopColor="#065f46" />
-              <stop offset="100%" stopColor="#34d399" />
+              <stop offset="0%" stopColor="#059669" />
+              <stop offset="100%" stopColor="#6ee7b7" />
             </linearGradient>
           </defs>
           {[
-            { x: 32, y: 56, h: 16, d: '0.85s', o: 0.75 },
-            { x: 45.5, y: 46, h: 26, d: '1.0s', o: 0.9 },
+            { x: 31, y: 56, h: 16, d: '0.85s', o: 0.9 },
+            { x: 45, y: 46, h: 26, d: '1.0s', o: 0.96 },
             { x: 59, y: 35, h: 37, d: '1.15s', o: 1 },
           ].map((b) => (
             <rect
               key={b.x}
               x={b.x}
               y={b.y}
-              width="8.5"
+              width="10"
               height={b.h}
               rx="2"
               fill={`url(#bar-${uid})`}

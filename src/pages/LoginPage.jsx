@@ -6,10 +6,18 @@ import toast from 'react-hot-toast'
 import BrandEmblem from '../components/BrandEmblem'
 
 /**
- * Login v2 — premium fintech panel. Deep navy, emerald accent, gold
- * hairlines, glass depth, staggered entrance. Auth logic identical to
- * before: same Supabase sign-in, same Bengali error toasts, same
- * loading / show-password behaviour. Only the visual layer changed.
+ * Login v3 — professional form rebuild.
+ *
+ * Root cause of the broken v2 layout: index.css has an UNLAYERED global
+ * reset `* { margin: 0; padding: 0 }`, which beats Tailwind v4's layered
+ * utilities — every padding/margin class silently computed to 0 (card padding,
+ * input left padding, page padding all vanished on the phone).
+ * Fix here: ALL spacing on this page is inline style, which the reset
+ * cannot override. (Global fix deliberately not done: it would change
+ * the approved splash and kisti pages, which also use those utilities.)
+ *
+ * Auth logic identical: same Supabase sign-in, same Bengali error
+ * toasts, same loading / show-password behaviour.
  */
 const LoginPage = () => {
   const [email, setEmail] = useState('')
@@ -61,26 +69,59 @@ const LoginPage = () => {
     }
   }
 
-  const fieldWrap = (field) =>
-    `relative rounded-xl transition-all duration-300 ${
+  /* ── spacing tokens (inline: immune to the global reset) ── */
+  const fieldStyle = (field) => ({
+    position: 'relative',
+    borderRadius: 14,
+    transition: 'box-shadow 0.25s ease',
+    boxShadow:
       focusedField === field
-        ? 'shadow-[0_0_0_1px_rgba(52,211,153,0.75),0_0_0_5px_rgba(16,185,129,0.14),0_14px_34px_rgba(0,0,0,0.45)]'
-        : 'shadow-[0_0_0_1px_rgba(148,184,220,0.14)]'
-    }`
-  const inputCls =
-    'w-full rounded-xl border-0 bg-[#0a1322]/90 py-[15px] pl-12 pr-12 text-[15px] text-slate-50 placeholder:text-slate-500 outline-none transition-colors focus:bg-[#0c1729] disabled:cursor-not-allowed disabled:opacity-55'
+        ? '0 0 0 1.5px rgba(52,211,153,0.85), 0 0 0 5px rgba(16,185,129,0.15)'
+        : '0 0 0 1px rgba(148,184,220,0.18)',
+  })
+  const inputStyle = {
+    width: '100%',
+    height: 54,
+    boxSizing: 'border-box',
+    borderRadius: 14,
+    border: 'none',
+    outline: 'none',
+    background: 'rgba(7,13,24,0.92)',
+    padding: '0 48px 0 50px',
+    fontSize: 16,
+    color: '#f1f5f9',
+    fontFamily: 'inherit',
+  }
+  const labelStyle = {
+    display: 'block',
+    fontSize: 14,
+    fontWeight: 600,
+    color: '#cbd5e1',
+    marginBottom: 8,
+  }
+  const iconStyle = (field) => ({
+    position: 'absolute',
+    left: 16,
+    top: '50%',
+    transform: 'translateY(-50%)',
+    fontSize: 20,
+    pointerEvents: 'none',
+    color: focusedField === field ? '#5eead4' : '#64748b',
+    transition: 'color 0.25s ease',
+  })
 
   const brandName = (
-    <span style={{ letterSpacing: '0.30em', textIndent: '0.30em' }}>
+    <span style={{ letterSpacing: '0.28em', textIndent: '0.28em' }}>
       <span style={{ color: '#5eead4' }}>SM</span>{' '}
-      <span className="text-slate-50">BRAC PANEL</span>
+      <span style={{ color: '#f8fafc' }}>BRAC PANEL</span>
     </span>
   )
 
   return (
     <div
-      className="relative flex min-h-dvh overflow-hidden"
+      className="relative flex min-h-dvh"
       style={{
+        overflowX: 'hidden',
         background:
           'radial-gradient(900px 540px at 50% -8%, rgba(13,84,74,0.38), transparent 62%),' +
           'radial-gradient(820px 520px at 92% 108%, rgba(15,42,78,0.55), transparent 60%),' +
@@ -108,18 +149,30 @@ const LoginPage = () => {
       />
 
       {/* ══ LEFT: brand statement (desktop) ══ */}
-      <section className="relative z-10 hidden flex-1 flex-col justify-center px-16 py-14 lg:flex xl:px-24">
+      <section
+        className="relative z-10 hidden flex-1 flex-col justify-center lg:flex"
+        style={{ padding: '56px 72px', minWidth: 0 }}
+      >
         <div className="panel-in" style={{ animationDelay: '0.05s' }}>
           <BrandEmblem size={104} variant="login" />
-          <h1 className="mt-10 text-[34px] font-bold leading-tight">{brandName}</h1>
-          <span aria-hidden="true" className="mt-6 block h-px w-16" style={{ background: 'linear-gradient(90deg, #f5d08a, transparent)' }} />
-          <p className="mt-6 max-w-md text-[17px] leading-relaxed text-slate-300/90">
+          <h1 style={{ marginTop: 40, fontSize: 32, fontWeight: 700, lineHeight: 1.25 }}>{brandName}</h1>
+          <span
+            aria-hidden="true"
+            style={{
+              display: 'block',
+              marginTop: 24,
+              height: 1,
+              width: 64,
+              background: 'linear-gradient(90deg, #f5d08a, transparent)',
+            }}
+          />
+          <p style={{ marginTop: 24, maxWidth: 440, fontSize: 17, lineHeight: 1.7, color: 'rgba(203,213,225,0.92)' }}>
             সদস্য, VO গ্রুপ, ঋণ ও কিস্তির সম্পূর্ণ হিসাব —
             নির্ভরযোগ্য ও নিরাপদ প্যানেলে।
           </p>
         </div>
 
-        <dl className="panel-in mt-12 max-w-md" style={{ animationDelay: '0.22s' }}>
+        <dl className="panel-in" style={{ animationDelay: '0.22s', marginTop: 48, maxWidth: 440 }}>
           {[
             ['সদস্য ও VO', 'সব সদস্যের তথ্য এক জায়গায়'],
             ['ঋণ ও কিস্তি', 'আজ, আগামীকাল ও বকেয়ার হিসাব'],
@@ -127,46 +180,62 @@ const LoginPage = () => {
           ].map(([k, v]) => (
             <div
               key={k}
-              className="flex items-baseline justify-between gap-8 border-t py-4"
-              style={{ borderColor: 'rgba(148,184,220,0.12)' }}
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                gap: 32,
+                borderTop: '1px solid rgba(148,184,220,0.12)',
+                padding: '16px 0',
+              }}
             >
-              <dt className="text-sm font-semibold tracking-wide text-slate-100">{k}</dt>
-              <dd className="text-right text-sm text-slate-400">{v}</dd>
+              <dt style={{ fontSize: 14, fontWeight: 600, color: '#f1f5f9' }}>{k}</dt>
+              <dd style={{ fontSize: 14, color: '#94a3b8', textAlign: 'right' }}>{v}</dd>
             </div>
           ))}
         </dl>
       </section>
 
       {/* ══ RIGHT / MOBILE: login panel ══ */}
-      <main className="relative z-10 flex w-full flex-col items-center justify-center px-5 py-10 sm:px-8 lg:w-[540px] lg:shrink-0">
+      <main
+        className="relative z-10 flex w-full flex-col items-center justify-center lg:shrink-0"
+        style={{ padding: '40px 20px', boxSizing: 'border-box', minWidth: 0 }}
+      >
         {/* mobile brand header */}
-        <div className="panel-in mb-8 flex flex-col items-center lg:hidden" style={{ animationDelay: '0.02s' }}>
-          <BrandEmblem size={84} variant="login" />
-          <h1 className="mt-6 text-center text-[21px] font-bold">{brandName}</h1>
-          <p className="mt-2.5 text-center text-sm text-slate-400">
+        <div
+          className="panel-in flex flex-col items-center lg:hidden"
+          style={{ animationDelay: '0.02s', marginBottom: 32 }}
+        >
+          <BrandEmblem size={88} variant="login" />
+          <h1 style={{ marginTop: 24, fontSize: 21, fontWeight: 700, textAlign: 'center' }}>{brandName}</h1>
+          <p style={{ marginTop: 10, fontSize: 14, color: '#94a3b8', textAlign: 'center' }}>
             সদস্য · ঋণ · কিস্তি — সব হিসাব এক জায়গায়
           </p>
         </div>
 
-        <div style={{ perspective: 1200 }} className="w-full max-w-[420px]">
+        <div style={{ perspective: 1200, width: '100%', maxWidth: 420, minWidth: 0 }}>
           <div
             ref={cardRef}
             onPointerMove={handleTilt}
             onPointerLeave={resetTilt}
+            className="panel-in relative backdrop-blur-2xl"
             style={{
               transformStyle: 'preserve-3d',
               transition: 'transform 0.35s cubic-bezier(0.22,1,0.36,1)',
-              background: 'linear-gradient(165deg, rgba(17,29,50,0.82), rgba(8,15,28,0.88))',
+              background: 'linear-gradient(165deg, rgba(17,29,50,0.85), rgba(8,15,28,0.90))',
+              borderRadius: 24,
+              padding: '34px 28px 30px',
+              boxSizing: 'border-box',
               boxShadow:
                 '0 40px 90px rgba(0,0,0,0.60), 0 12px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08)',
             }}
-            className="panel-in relative rounded-3xl p-7 backdrop-blur-2xl sm:p-9"
           >
             {/* gradient border */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-3xl"
+              className="pointer-events-none absolute inset-0"
               style={{
+                borderRadius: 24,
                 padding: 1,
                 background:
                   'linear-gradient(160deg, rgba(94,234,212,0.45), rgba(148,184,220,0.14) 38%, rgba(245,208,138,0.30) 78%, rgba(148,184,220,0.08))',
@@ -176,13 +245,33 @@ const LoginPage = () => {
               }}
             />
 
-            <div className="field-in mb-8" style={{ animationDelay: '0.16s', transform: 'translateZ(24px)' }}>
-              <p className="mb-2.5 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.30em] text-teal-300/90">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)]" />
+            <div className="field-in" style={{ animationDelay: '0.16s', marginBottom: 30 }}>
+              <p
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 9,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: 'rgba(94,234,212,0.95)',
+                  marginBottom: 12,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: '50%',
+                    background: '#34d399',
+                    boxShadow: '0 0 10px rgba(52,211,153,0.9)',
+                    flexShrink: 0,
+                  }}
+                />
                 অ্যাডমিন অ্যাকাউন্ট
               </p>
-              <h2 className="text-[27px] font-bold leading-snug text-slate-50">স্বাগতম</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
+              <h2 style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.3, color: '#f8fafc' }}>স্বাগতম</h2>
+              <p style={{ marginTop: 8, fontSize: 14.5, lineHeight: 1.6, color: '#94a3b8' }}>
                 আপনার ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন
               </p>
             </div>
@@ -191,24 +280,18 @@ const LoginPage = () => {
               onSubmit={handleLogin}
               className={shaking ? 'login-shake' : undefined}
               onAnimationEnd={() => setShaking(false)}
-              style={{ transform: 'translateZ(18px)' }}
               noValidate
             >
-              <div className="field-in mb-5" style={{ animationDelay: '0.26s' }}>
-                <label htmlFor="login-email" className="mb-2 block text-[13px] font-semibold tracking-wide text-slate-300">
+              <div className="field-in" style={{ animationDelay: '0.26s', marginBottom: 20 }}>
+                <label htmlFor="login-email" style={labelStyle}>
                   ইমেইল ঠিকানা
                 </label>
-                <div className={fieldWrap('email')}>
-                  <MdEmail
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[19px] transition-colors ${
-                      focusedField === 'email' ? 'text-teal-300' : 'text-slate-500'
-                    }`}
-                  />
+                <div style={fieldStyle('email')}>
+                  <MdEmail aria-hidden="true" style={iconStyle('email')} />
                   <input
                     id="login-email"
                     type="email"
-                    className={inputCls}
+                    style={inputStyle}
                     placeholder="উদাহরণ: admin@brac.net"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -220,21 +303,16 @@ const LoginPage = () => {
                 </div>
               </div>
 
-              <div className="field-in mb-7" style={{ animationDelay: '0.36s' }}>
-                <label htmlFor="login-password" className="mb-2 block text-[13px] font-semibold tracking-wide text-slate-300">
+              <div className="field-in" style={{ animationDelay: '0.36s', marginBottom: 28 }}>
+                <label htmlFor="login-password" style={labelStyle}>
                   পাসওয়ার্ড
                 </label>
-                <div className={fieldWrap('password')}>
-                  <MdLock
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[19px] transition-colors ${
-                      focusedField === 'password' ? 'text-teal-300' : 'text-slate-500'
-                    }`}
-                  />
+                <div style={fieldStyle('password')}>
+                  <MdLock aria-hidden="true" style={iconStyle('password')} />
                   <input
                     id="login-password"
                     type={showPassword ? 'text' : 'password'}
-                    className={inputCls}
+                    style={inputStyle}
                     placeholder="আপনার পাসওয়ার্ড লিখুন"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -248,7 +326,23 @@ const LoginPage = () => {
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখান'}
                     aria-pressed={showPassword}
-                    className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center rounded-lg p-1.5 text-[19px] text-slate-500 transition-colors hover:text-teal-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+                    style={{
+                      position: 'absolute',
+                      right: 8,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: 40,
+                      height: 40,
+                      borderRadius: 10,
+                      border: 'none',
+                      background: 'transparent',
+                      cursor: 'pointer',
+                      fontSize: 20,
+                      color: '#64748b',
+                    }}
                   >
                     {showPassword ? <MdVisibilityOff /> : <MdVisibility />}
                   </button>
@@ -260,25 +354,49 @@ const LoginPage = () => {
                   id="login-btn"
                   type="submit"
                   disabled={loading}
-                  className="group relative flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl py-[15px] text-base font-bold tracking-wide text-[#04120c] shadow-[0_16px_38px_rgba(16,185,129,0.32),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-200 hover:shadow-[0_20px_46px_rgba(16,185,129,0.42),inset_0_1px_0_rgba(255,255,255,0.35)] active:translate-y-px active:shadow-[0_8px_22px_rgba(16,185,129,0.30)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#060d1c]"
-                  style={{ background: 'linear-gradient(120deg, #5eead4 0%, #34d399 42%, #059669 100%)' }}
+                  className="group"
+                  style={{
+                    position: 'relative',
+                    display: 'flex',
+                    width: '100%',
+                    height: 54,
+                    boxSizing: 'border-box',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 10,
+                    overflow: 'hidden',
+                    borderRadius: 14,
+                    border: 'none',
+                    cursor: loading ? 'not-allowed' : 'pointer',
+                    fontSize: 16.5,
+                    fontWeight: 700,
+                    fontFamily: 'inherit',
+                    color: '#04120c',
+                    opacity: loading ? 0.65 : 1,
+                    background: 'linear-gradient(120deg, #5eead4 0%, #34d399 42%, #059669 100%)',
+                    boxShadow:
+                      '0 16px 38px rgba(16,185,129,0.32), inset 0 1px 0 rgba(255,255,255,0.35)',
+                  }}
                 >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-                  />
                   {loading ? (
                     <>
                       <span
                         aria-hidden="true"
-                        className="h-5 w-5 animate-spin rounded-full border-2 border-[#04120c]/30 border-t-[#04120c]"
+                        className="animate-spin"
+                        style={{
+                          width: 20,
+                          height: 20,
+                          borderRadius: '50%',
+                          border: '2px solid rgba(4,18,12,0.30)',
+                          borderTopColor: '#04120c',
+                        }}
                       />
                       লগইন হচ্ছে...
                     </>
                   ) : (
                     <>
                       লগইন করুন
-                      <MdArrowForward aria-hidden="true" className="text-lg transition-transform duration-300 group-hover:translate-x-1" />
+                      <MdArrowForward aria-hidden="true" style={{ fontSize: 19 }} />
                     </>
                   )}
                 </button>
@@ -286,16 +404,30 @@ const LoginPage = () => {
             </form>
 
             <p
-              className="field-in mt-7 flex items-center justify-center gap-1.5 text-center text-xs tracking-wide text-slate-500"
-              style={{ animationDelay: '0.56s', transform: 'translateZ(12px)' }}
+              className="field-in"
+              style={{
+                animationDelay: '0.56s',
+                marginTop: 26,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 7,
+                textAlign: 'center',
+                fontSize: 12.5,
+                lineHeight: 1.5,
+                color: '#64748b',
+              }}
             >
-              <RiShieldCheckLine aria-hidden="true" className="text-[15px] text-emerald-400/90" />
+              <RiShieldCheckLine aria-hidden="true" style={{ fontSize: 16, color: 'rgba(52,211,153,0.9)', flexShrink: 0 }} />
               নিরাপদ লগইন · শুধুমাত্র অনুমোদিত অ্যাডমিনের জন্য
             </p>
           </div>
         </div>
 
-        <p className="panel-in mt-8 text-[11px] tracking-[0.24em] text-slate-600" style={{ animationDelay: '0.65s' }}>
+        <p
+          className="panel-in"
+          style={{ animationDelay: '0.65s', marginTop: 32, fontSize: 11.5, letterSpacing: '0.22em', color: '#475569' }}
+        >
           © ২০২৭ SM BRAC PANEL
         </p>
       </main>
