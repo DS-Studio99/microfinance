@@ -1,54 +1,84 @@
 import React, { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import Navbar from './Navbar'
-import { MdMoreVert, MdGroups } from 'react-icons/md'
+import BrandEmblem from './BrandEmblem'
+import { MdMenu } from 'react-icons/md'
 
+/**
+ * App shell — navy glass topbar matching the sidebar/splash identity.
+ * Same structure/behavior as before (drawer toggle, content offset).
+ * Spacing is inline style: the unlayered global reset in index.css
+ * silently kills Tailwind padding/margin utilities.
+ */
 const Layout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [menuHovered, setMenuHovered] = useState(false)
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen)
   const closeSidebar = () => setIsSidebarOpen(false)
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f1f5f9', position: 'relative' }}>
+    <div style={{ minHeight: '100dvh', background: '#eef2f6', position: 'relative' }}>
       {/* ── Top App Bar ── */}
       <header
         style={{
-          position: 'fixed', top: 0, left: 0, right: 0, height: 64,
-          background: '#fff', borderBottom: '1px solid #e8edf3',
+          position: 'fixed', top: 0, left: 0, right: 0, height: 62,
+          boxSizing: 'border-box',
+          background: 'linear-gradient(90deg, rgba(8,20,38,0.97), rgba(11,28,52,0.97))',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          borderBottom: '1px solid rgba(148,197,184,0.16)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '0 1.25rem', zIndex: 40,
-          boxShadow: '0 2px 10px rgba(15,23,42,0.04)',
+          padding: '0 14px', zIndex: 40,
+          boxShadow: '0 10px 30px rgba(4,14,30,0.28)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        {/* gold hairline under topbar */}
+        <div aria-hidden="true" style={{
+          position: 'absolute', left: 0, right: 0, bottom: -1, height: 1,
+          background: 'linear-gradient(90deg, transparent, rgba(245,208,138,0.4), rgba(52,211,153,0.45), transparent)',
+          pointerEvents: 'none',
+        }} />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 }}>
           <button
             id="sidebar-toggle-btn"
             type="button"
             aria-label={isSidebarOpen ? 'মেনু বন্ধ করুন' : 'মেনু খুলুন'}
             aria-expanded={isSidebarOpen}
             onClick={toggleSidebar}
+            onMouseEnter={() => setMenuHovered(true)}
+            onMouseLeave={() => setMenuHovered(false)}
             style={{
-              width: 40, height: 40, borderRadius: 12, border: 'none',
-              background: '#f8fafc', color: '#475569',
+              width: 42, height: 42, borderRadius: 12, flexShrink: 0,
+              border: `1px solid ${menuHovered ? 'rgba(52,211,153,0.5)' : 'rgba(148,197,184,0.2)'}`,
+              background: menuHovered ? 'rgba(16,185,129,0.16)' : 'rgba(148,197,184,0.07)',
+              color: menuHovered ? '#6ee7b7' : '#e2e8f0',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              cursor: 'pointer', transition: 'all 0.2s',
+              cursor: 'pointer', transition: 'all 0.2s ease',
             }}
-            onMouseEnter={e => e.currentTarget.style.background = '#eef2ff'}
-            onMouseLeave={e => e.currentTarget.style.background = '#f8fafc'}
           >
-            <MdMoreVert style={{ fontSize: 24 }} />
+            <MdMenu style={{ fontSize: 22 }} />
           </button>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{
-              width: 32, height: 32, borderRadius: 8,
-              background: 'linear-gradient(135deg,#4f46e5,#7c3aed)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
+          <BrandEmblem size={36} variant="topbar" />
+
+          <div style={{ minWidth: 0 }}>
+            <p style={{
+              fontSize: 15, fontWeight: 800, lineHeight: 1.2, color: '#f8fafc',
+              fontFamily: "'Inter', sans-serif", letterSpacing: '0.06em',
+              whiteSpace: 'nowrap',
             }}>
-              <MdGroups style={{ color: '#fff', fontSize: 18 }} />
-            </div>
-            <span style={{ fontSize: 16, fontWeight: 700, color: '#0f172a', fontFamily: "'Inter', 'Hind Siliguri', sans-serif", letterSpacing: '-0.01em' }}>SM Brac Panel</span>
+              SM <span style={{ color: '#34d399' }}>BRAC</span> PANEL
+            </p>
+            <p style={{
+              fontSize: 11, marginTop: 2, lineHeight: 1.3,
+              color: 'rgba(148,197,184,0.8)', fontWeight: 500,
+              fontFamily: "'Hind Siliguri', sans-serif",
+              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+            }}>
+              মাইক্রোফাইন্যান্স ব্যবস্থাপনা
+            </p>
           </div>
         </div>
 
@@ -64,12 +94,16 @@ const Layout = () => {
       <main
         style={{
           flex: 1,
-          paddingTop: 64, // Top bar height
-          minHeight: '100vh',
-          transition: 'padding-left 0.3s ease',
+          paddingTop: 62, // Top bar height
+          minHeight: '100dvh',
+          boxSizing: 'border-box',
         }}
       >
-        <div style={{ padding: '1.25rem', maxWidth: 1200, margin: '0 auto' }}>
+        <div style={{
+          padding: '18px 16px 28px',
+          maxWidth: 1200, margin: '0 auto',
+          boxSizing: 'border-box',
+        }}>
           <Outlet />
         </div>
       </main>
