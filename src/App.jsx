@@ -1,31 +1,44 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { useAuthStore } from './store/authStore'
 import { runAutoBackupRoutine } from './lib/backupService'
 import SplashScreen from './components/SplashScreen'
 import Layout from './components/Layout'
-import LoginPage from './pages/LoginPage'
-import DashboardPage from './pages/DashboardPage'
-import AllMembersPage from './pages/AllMembersPage'
-import VOListPage from './pages/VOListPage'
-import VODetailPage from './pages/VODetailPage'
-import DueReportPage from './pages/DueReportPage'
-import SettingsPage from './pages/SettingsPage'
-import TodayKistiPage from './pages/TodayKistiPage'
-import TomorrowKistiPage from './pages/TomorrowKistiPage'
-import CollectionsPage from './pages/CollectionsPage'
-import TotalDueAmountPage from './pages/TotalDueAmountPage'
-import NewLoanPage from './pages/NewLoanPage'
-import BookCollectionPage from './pages/BookCollectionPage'
-import NotesPage from './pages/NotesPage'
-import UnwrittenKhataPage from './pages/UnwrittenKhataPage'
-import LatePayersPage from './pages/LatePayersPage'
-import NextWeekKistiPage from './pages/NextWeekKistiPage'
-import FirstKistiPage from './pages/FirstKistiPage'
-import SecondKistiPage from './pages/SecondKistiPage'
-import CurrentYearKistiPage from './pages/CurrentYearKistiPage'
-import LastKistiPage from './pages/LastKistiPage'
+// Route-level code splitting: first load only downloads the shell and
+// the page being opened, instead of every report/settings page.
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const AllMembersPage = lazy(() => import('./pages/AllMembersPage'))
+const VOListPage = lazy(() => import('./pages/VOListPage'))
+const VODetailPage = lazy(() => import('./pages/VODetailPage'))
+const DueReportPage = lazy(() => import('./pages/DueReportPage'))
+const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const TodayKistiPage = lazy(() => import('./pages/TodayKistiPage'))
+const TomorrowKistiPage = lazy(() => import('./pages/TomorrowKistiPage'))
+const CollectionsPage = lazy(() => import('./pages/CollectionsPage'))
+const TotalDueAmountPage = lazy(() => import('./pages/TotalDueAmountPage'))
+const NewLoanPage = lazy(() => import('./pages/NewLoanPage'))
+const BookCollectionPage = lazy(() => import('./pages/BookCollectionPage'))
+const NotesPage = lazy(() => import('./pages/NotesPage'))
+const UnwrittenKhataPage = lazy(() => import('./pages/UnwrittenKhataPage'))
+const LatePayersPage = lazy(() => import('./pages/LatePayersPage'))
+const NextWeekKistiPage = lazy(() => import('./pages/NextWeekKistiPage'))
+const FirstKistiPage = lazy(() => import('./pages/FirstKistiPage'))
+const SecondKistiPage = lazy(() => import('./pages/SecondKistiPage'))
+const CurrentYearKistiPage = lazy(() => import('./pages/CurrentYearKistiPage'))
+const LastKistiPage = lazy(() => import('./pages/LastKistiPage'))
+
+const PageLoading = () => (
+  <div className="min-h-[40vh] flex items-center justify-center" role="status" aria-live="polite">
+    <div className="flex flex-col items-center gap-3">
+      <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full spinner" />
+      <p className="text-slate-500 text-sm" style={{ fontFamily: "'Hind Siliguri', sans-serif" }}>
+        পেজ লোড হচ্ছে...
+      </p>
+    </div>
+  </div>
+)
 
 // Protected Route wrapper
 const ProtectedRoute = ({ children }) => {
@@ -117,8 +130,8 @@ const App = () => {
         }}
       />
 
-      {/* Routes */}
-      {!showSplash && (
+      {/* Routes load underneath the short splash overlay. */}
+      <Suspense fallback={<PageLoading />}>
         <Routes>
           <Route path="/login" element={
             <PublicRoute>
@@ -159,7 +172,7 @@ const App = () => {
           {/* Catch-all */}
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
-      )}
+      </Suspense>
     </BrowserRouter>
   )
 }

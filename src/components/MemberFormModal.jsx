@@ -172,7 +172,7 @@ const MemberFormModal = ({ isOpen, onClose, onSubmit, editData, voGroups, defaul
               </p>
             </div>
           </div>
-          <button id="close-modal-btn" onClick={onClose} style={{ width: 32, height: 32, borderRadius: 8, border: 'none', background: 'rgba(255,255,255,0.15)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+          <button id="close-modal-btn" type="button" aria-label="বন্ধ করুন" onClick={onClose} style={{ width: 32, height: 32, borderRadius: 8, border: 'none', background: 'rgba(255,255,255,0.15)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
             <MdClose style={{ fontSize: 18 }} />
           </button>
         </div>

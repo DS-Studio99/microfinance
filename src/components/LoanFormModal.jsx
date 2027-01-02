@@ -4,6 +4,7 @@ import {
   MdCheck, MdArrowForward, MdSave, MdAttachMoney, MdNotes, MdEvent, MdInfo
 } from 'react-icons/md'
 import { useMembers } from '../hooks/useMembers'
+import toast from 'react-hot-toast'
 
 const initialForm = {
   application_type: 'loan', // 'loan' or 'savings'
@@ -87,9 +88,9 @@ const LoanFormModal = ({ isOpen, onClose, onSubmit, editData, voGroups }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!form.vo_number) return alert('ভিও নম্বর দিন')
-    if (!form.member_name || !form.member_name.trim()) return alert('সদস্যের নাম দিন')
-    if (!form.loan_amount) return alert('টাকার পরিমাণ দিন')
+    if (!form.vo_number) return toast.error('ভিও নম্বর দিন')
+    if (!form.member_name || !form.member_name.trim()) return toast.error('সদস্যের নাম দিন')
+    if (!form.loan_amount) return toast.error('টাকার পরিমাণ দিন')
     
     setSubmitting(true)
     try {
@@ -102,7 +103,7 @@ const LoanFormModal = ({ isOpen, onClose, onSubmit, editData, voGroups }) => {
       if (success) onClose()
     } catch (err) {
       console.error(err)
-      alert('একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।')
+      toast.error('একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।')
     } finally {
       setSubmitting(false)
     }
@@ -138,7 +139,7 @@ const LoanFormModal = ({ isOpen, onClose, onSubmit, editData, voGroups }) => {
             </h2>
             <p style={{ fontSize: 12, color: '#94a3b8', fontFamily: "'Hind Siliguri', sans-serif", margin: '2px 0 0 0' }}>ধাপ {step} / {stepInfo.length}</p>
           </div>
-          <button onClick={onClose} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'} onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}>
+          <button type="button" aria-label="বন্ধ করুন" onClick={onClose} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'} onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}>
             <MdClose style={{ fontSize: 20 }} />
           </button>
         </div>

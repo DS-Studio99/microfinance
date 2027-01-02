@@ -162,308 +162,223 @@ export const useDashboardStats = () => {
       const today = todayDhaka()
       const tomorrow = dhakaDatePlusDays(1)
       const nextWeek = dhakaDatePlusDays(7)
+      const currentYear = currentYearDhaka()
+      const currentYM = currentYearMonthDhaka()
 
-      // First fetch disabled VO numbers
-      let disabledVoNums = []
-      try {
-        const { data: disabledVOs } = await supabase
-          .from('vo_groups')
-          .select('vo_number')
-          .eq('is_disabled', true)
-        disabledVoNums = (disabledVOs || []).map(v => v.vo_number)
-      } catch (e) { console.warn('Disabled VOs fetch failed:', e) }
-
-      const disabledVoSet = new Set((disabledVoNums || []).map(Number))
-
-      // Build basic counts
-      let totalMembers = 0
-      let totalVOs = 0
-      let dueMembers = 0
-      let latePayers = 0
-
-      try {
-        const [mRes, vRes] = await Promise.all([
-          supabase.from('members').select('vo_number, is_due, is_late_payer'),
-          supabase.from('vo_groups').select('id', { count: 'exact', head: true }).neq('is_disabled', true),
-        ])
-        const activeMembers = (mRes.data || []).filter(m => !disabledVoSet.has(Number(m.vo_number)))
-        totalMembers = activeMembers.length
-        dueMembers = activeMembers.filter(m => m.is_due).length
-        latePayers = activeMembers.filter(m => m.is_late_payer).length
-        totalVOs = vRes.count || 0
-      } catch (e) { console.warn('Basic member/VO fetch failed:', e) }
-
-      // Payments for today, tomorrow, next week
-      let todayCount = 0, tomorrowCount = 0, nextWeekCount = 0
-      let todayConfirmedCount = 0, tomorrowConfirmedCount = 0, nextWeekConfirmedCount = 0
-      try {
-        const { data: kistiData } = await supabase
+      // One parallel round-trip set. Members are fetched once with only
+      // the columns dashboard calculations need, instead of four
+      // sequential member queries (including one select('*')).
+      const [
+        voRes,
+        membersRes,
+        pendingCollectionsRes,
+        runningBooksRes,
+        loanAppsRes,
+        notesRes,
+        unwrittenKhataRes,
+      ] = await Promise.all([
+        supabase.from('vo_groups').select('vo_number, is_disabled'),
+        supabase
           .from('members')
-          .select('vo_number, loan_payment_date, expected_payment_date, is_confirmed')
-          .is('loan_cleared_date', null)
-
-        const activeKisti = (kistiData || []).filter(m => !disabledVoSet.has(Number(m.vo_number)))
-        const todayList = activeKisti.filter(m =>
-          (m.loan_payment_date && m.loan_payment_date === today) ||
-          (m.expected_payment_date && m.expected_payment_date === today)
-        )
-        const tomorrowList = activeKisti.filter(m =>
-          (m.loan_payment_date && m.loan_payment_date === tomorrow) ||
-          (m.expected_payment_date && m.expected_payment_date === tomorrow)
-        )
-        const nextWeekList = activeKisti.filter(m =>
-          (m.loan_payment_date && m.loan_payment_date === nextWeek) ||
-          (m.expected_payment_date && m.expected_payment_date === nextWeek)
-        )
-
-        todayCount = todayList.length
-        tomorrowCount = tomorrowList.length
-        nextWeekCount = nextWeekList.length
-        todayConfirmedCount = todayList.filter(m => m.is_confirmed).length
-        tomorrowConfirmedCount = tomorrowList.filter(m => m.is_confirmed).length
-        nextWeekConfirmedCount = nextWeekList.filter(m => m.is_confirmed).length
-      } catch (e) { console.warn('Kisti payments fetch failed:', e) }
-
-      // Also fetch pending collections (gracefully handle if table missing)
-      let pendingCount = 0
-      try {
-        const { count } = await supabase
+          .select('id, vo_number, is_due, is_late_payer, loan_payment_date, expected_payment_date, is_confirmed, extra_amount, loan_disbursement_date, loan_cleared_date, last_paid_date'),
+        supabase
           .from('collections')
-          .select('*', { count: 'exact', head: true })
-          .eq('status', 'pending')
-        pendingCount = count || 0
-      } catch (e) {
-        console.warn('Collections table not yet available or accessible')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'pending'),
+        supabase
+          .from('book_collections')
+          .select('id', { count: 'exact', head: true })
+          .eq('return_status', 'with-me')
+          .eq('membership_status', 'running'),
+        supabase
+          .from('loan_applications')
+          .select('disbursement_date, application_type, loan_amount', { count: 'exact' })
+          .eq('status', 'pending'),
+        supabase.from('notes').select('id', { count: 'exact', head: true }),
+        supabase
+          .from('collections')
+          .select('id', { count: 'exact', head: true })
+          .or('khata_written.eq.false,khata_written.is.null'),
+      ])
+
+      for (const [label, result] of [
+        ['VO groups', voRes],
+        ['members', membersRes],
+        ['pending collections', pendingCollectionsRes],
+        ['running books', runningBooksRes],
+        ['loan applications', loanAppsRes],
+        ['notes', notesRes],
+        ['unwritten khata', unwrittenKhataRes],
+      ]) {
+        if (result.error) console.warn(`Dashboard ${label} fetch failed:`, result.error)
       }
 
-      // Fetch total due amount
-      let totalDueAmount = 0
-      try {
-        const { data: dueData } = await supabase
-          .from('members')
-          .select('vo_number, extra_amount')
-          .gt('extra_amount', 0)
-        totalDueAmount = (dueData || [])
-          .filter(m => !disabledVoSet.has(Number(m.vo_number)))
-          .reduce((sum, m) => sum + (m.extra_amount || 0), 0)
-      } catch (e) { console.warn('due amount fetch failed') }
+      const voGroups = voRes.data || []
+      const disabledVoSet = new Set(
+        voGroups.filter(vo => vo.is_disabled).map(vo => Number(vo.vo_number))
+      )
+      const activeMembers = (membersRes.data || [])
+        .filter(member => !disabledVoSet.has(Number(member.vo_number)))
+      const activeKisti = activeMembers.filter(member => !member.loan_cleared_date)
 
-      // Fetch running books with-me
-      let runningBooks = 0
-      try {
-        const { count } = await supabase
-          .from('book_collections')
-          .select('*', { count: 'exact', head: true })
-          .eq('return_status', 'with-me')
-          .eq('membership_status', 'running')
-        runningBooks = count || 0
-      } catch (e) { console.warn('book_collections table not yet available') }
+      const paymentsOn = (date) => activeKisti.filter(member =>
+        member.loan_payment_date === date || member.expected_payment_date === date
+      )
+      const todayList = paymentsOn(today)
+      const tomorrowList = paymentsOn(tomorrow)
+      const nextWeekList = paymentsOn(nextWeek)
 
-      // Fetch pending loan applications count and calculate loan/savings stats
-      let totalLoanApplications = 0
       let todayLoanCount = 0, todayLoanAmount = 0
       let tomorrowLoanCount = 0, tomorrowLoanAmount = 0
       let todaySavingsCount = 0, todaySavingsAmount = 0
       let tomorrowSavingsCount = 0, tomorrowSavingsAmount = 0
 
-      try {
-        // Fetch all pending applications to count and check dates
-        const { data: loanApps, count } = await supabase
-          .from('loan_applications')
-          .select('*', { count: 'exact' })
-          .eq('status', 'pending')
-        
-        totalLoanApplications = count || 0
+      for (const app of loanAppsRes.data || []) {
+        const isSavings = app.application_type === 'savings'
+        if (app.disbursement_date === today) {
+          if (isSavings) {
+            todaySavingsCount++
+            todaySavingsAmount += app.loan_amount || 0
+          } else {
+            todayLoanCount++
+            todayLoanAmount += app.loan_amount || 0
+          }
+        } else if (app.disbursement_date === tomorrow) {
+          if (isSavings) {
+            tomorrowSavingsCount++
+            tomorrowSavingsAmount += app.loan_amount || 0
+          } else {
+            tomorrowLoanCount++
+            tomorrowLoanAmount += app.loan_amount || 0
+          }
+        }
+      }
 
-        if (loanApps) {
-          loanApps.forEach(app => {
-            if (app.disbursement_date === today) {
-              if (app.application_type === 'savings') {
-                todaySavingsCount++
-                todaySavingsAmount += app.loan_amount || 0
-              } else {
-                todayLoanCount++
-                todayLoanAmount += app.loan_amount || 0
-              }
-            } else if (app.disbursement_date === tomorrow) {
-              if (app.application_type === 'savings') {
-                tomorrowSavingsCount++
-                tomorrowSavingsAmount += app.loan_amount || 0
-              } else {
-                tomorrowLoanCount++
-                tomorrowLoanAmount += app.loan_amount || 0
+      const safeAddMonths = (baseDate, months) => {
+        try {
+          const dt = new Date(baseDate.getTime())
+          const day = dt.getDate()
+          dt.setDate(1)
+          dt.setMonth(dt.getMonth() + months)
+          const maxDays = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate()
+          dt.setDate(Math.min(day, maxDays))
+          const yr = dt.getFullYear()
+          const mo = String(dt.getMonth() + 1).padStart(2, '0')
+          const da = String(dt.getDate()).padStart(2, '0')
+          return `${yr}-${mo}-${da}`
+        } catch { return null }
+      }
+
+      const safeParseDate = (dateStr) => {
+        try {
+          if (!dateStr) return null
+          const clean = String(dateStr).split('T')[0].split(' ')[0].trim()
+          if (clean.includes('-')) {
+            const parts = clean.split('-')
+            if (parts.length === 3 && parts[0].length === 4) {
+              const yr = parseInt(parts[0], 10)
+              const mo = parseInt(parts[1], 10)
+              const da = parseInt(parts[2], 10)
+              if (!isNaN(yr) && !isNaN(mo) && !isNaN(da)) {
+                return new Date(yr, mo - 1, da)
               }
             }
-          })
-        }
-      } catch (e) { console.warn('loan_applications table not yet available or failed to fetch') }
+          }
+          const fallback = new Date(dateStr)
+          return isNaN(fallback.getTime()) ? null : fallback
+        } catch { return null }
+      }
 
-      // Fetch total notes
-      let totalNotes = 0
-      try {
-        const { count } = await supabase
-          .from('notes')
-          .select('*', { count: 'exact', head: true })
-        totalNotes = count || 0
-      } catch (e) { console.warn('notes table not yet available') }
-
-      // Fetch unwritten khata count
-      let unwrittenKhata = 0
-      try {
-        const { count } = await supabase
-          .from('collections')
-          .select('*', { count: 'exact', head: true })
-          .or('khata_written.eq.false,khata_written.is.null')
-        unwrittenKhata = count || 0
-      } catch (e) { console.warn('unwritten khata fetch failed') }
-
-      // Fetch members for 1st, 2nd, current-year & last kisti stats
-      let firstKistiList = []
-      let secondKistiList = []
-      let currentYearKistiList = []
-      let lastKistiList = []
+      const firstKistiList = []
+      const secondKistiList = []
+      const currentYearKistiList = []
+      const lastKistiList = []
       let totalCurrentYearKistiCount = 0
 
-      try {
-        const { data: allMemb, error: membErr } = await supabase.from('members').select('*')
-        if (membErr) {
-          console.warn('Kisti members query error:', membErr)
-        }
+      for (const member of activeMembers) {
+        try {
+          if (!member.loan_disbursement_date || member.loan_cleared_date) continue
 
-        const currentYear = currentYearDhaka()
-        const currentYM = currentYearMonthDhaka()
+          const disbDate = safeParseDate(member.loan_disbursement_date)
+          if (!disbDate) continue
+          const disbDateStr = member.loan_disbursement_date
+          const paidThisMonth = member.last_paid_date &&
+            String(member.last_paid_date).substring(0, 7) === currentYM
 
-        const safeAddMonths = (baseDate, months) => {
-          try {
-            const dt = new Date(baseDate.getTime())
-            const day = dt.getDate()
-            dt.setDate(1)
-            dt.setMonth(dt.getMonth() + months)
-            const maxDays = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate()
-            dt.setDate(Math.min(day, maxDays))
-            const yr = dt.getFullYear()
-            const mo = String(dt.getMonth() + 1).padStart(2, '0')
-            const da = String(dt.getDate()).padStart(2, '0')
-            return `${yr}-${mo}-${da}`
-          } catch { return null }
-        }
-
-        const safeParseDate = (dateStr) => {
-          try {
-            if (!dateStr) return null
-            const clean = String(dateStr).split('T')[0].split(' ')[0].trim()
-            if (clean.includes('-')) {
-              const parts = clean.split('-')
-              if (parts.length === 3 && parts[0].length === 4) {
-                const yr = parseInt(parts[0], 10)
-                const mo = parseInt(parts[1], 10)
-                const da = parseInt(parts[2], 10)
-                if (!isNaN(yr) && !isNaN(mo) && !isNaN(da)) {
-                  return new Date(yr, mo - 1, da)
-                }
-              }
-            }
-            const fallback = new Date(dateStr)
-            return isNaN(fallback.getTime()) ? null : fallback
-          } catch { return null }
-        }
-
-        ;(allMemb || []).forEach(member => {
-          try {
-            if (!member.loan_disbursement_date) return
-            if (member.loan_cleared_date) return
-            if (disabledVoSet.has(Number(member.vo_number))) return
-
-            const disbDate = safeParseDate(member.loan_disbursement_date)
-            if (!disbDate) return
-            const disbDateStr = member.loan_disbursement_date
-
-            // 1st kisti: disbursement + 1 month = current month AND not paid this month
-            const firstKistiDate = safeAddMonths(disbDate, 1)
-            if (firstKistiDate && firstKistiDate.substring(0, 7) === currentYM) {
-              const paidThisMonth = member.last_paid_date && String(member.last_paid_date).substring(0, 7) === currentYM
-              if (!paidThisMonth) {
-                firstKistiList.push({ ...member, loan_disbursement_date: disbDateStr, firstKistiDate })
-              }
-            }
-
-            // 2nd kisti: disbursement + 2 months = current month AND not paid this month
-            const secondKistiDate = safeAddMonths(disbDate, 2)
-            if (secondKistiDate && secondKistiDate.substring(0, 7) === currentYM) {
-              const paidThisMonth = member.last_paid_date && String(member.last_paid_date).substring(0, 7) === currentYM
-              if (!paidThisMonth) {
-                secondKistiList.push({ ...member, loan_disbursement_date: disbDateStr, secondKistiDate })
-              }
-            }
-
-            // Last kisti (12th month): disbursement + 12 months = current month AND not paid this month
-            const lastKistiDate = safeAddMonths(disbDate, 12)
-            if (lastKistiDate && lastKistiDate.substring(0, 7) === currentYM) {
-              const paidThisMonth = member.last_paid_date && String(member.last_paid_date).substring(0, 7) === currentYM
-              if (!paidThisMonth) {
-                lastKistiList.push({ ...member, loan_disbursement_date: disbDateStr, lastKistiDate })
-              }
-            }
-
-            // Current-year kisti: loans disbursed in the current (Asia/Dhaka)
-            // year, count unpaid installments of this year up to current month
-            if (disbDate.getFullYear() === currentYear) {
-              let countCurrentYear = 0
-              const datesCurrentYear = []
-              for (let i = 1; i <= 12; i++) {
-                const kistiDate = safeAddMonths(disbDate, i)
-                if (!kistiDate) continue
-                const kistiYM = kistiDate.substring(0, 7)
-                if (kistiYM > currentYM) break
-                if (Number(kistiDate.substring(0, 4)) === currentYear) {
-                  const paidMonth = member.last_paid_date && String(member.last_paid_date).substring(0, 7) === kistiYM
-                  if (!paidMonth) {
-                    countCurrentYear++
-                    datesCurrentYear.push(kistiDate)
-                  }
-                }
-              }
-              if (countCurrentYear > 0) {
-                currentYearKistiList.push({ ...member, loan_disbursement_date: disbDateStr, countCurrentYear, datesCurrentYear })
-                totalCurrentYearKistiCount += countCurrentYear
-              }
-            }
-          } catch (memberErr) {
-            // Skip this member, don't break entire calculation
-            console.warn('Error processing member for kisti:', member?.id, memberErr)
+          const firstKistiDate = safeAddMonths(disbDate, 1)
+          if (firstKistiDate?.substring(0, 7) === currentYM && !paidThisMonth) {
+            firstKistiList.push({ ...member, loan_disbursement_date: disbDateStr, firstKistiDate })
           }
-        })
 
-        console.log('[Dashboard Kisti Stats] 1st:', firstKistiList.length, '2nd:', secondKistiList.length, 'CurrentYear:', totalCurrentYearKistiCount, 'Last:', lastKistiList.length, 'CurrentYM:', currentYM, 'TotalMembers fetched:', (allMemb || []).length)
-      } catch (e) {
-        console.warn('Installment stats fetch failed:', e)
+          const secondKistiDate = safeAddMonths(disbDate, 2)
+          if (secondKistiDate?.substring(0, 7) === currentYM && !paidThisMonth) {
+            secondKistiList.push({ ...member, loan_disbursement_date: disbDateStr, secondKistiDate })
+          }
+
+          const lastKistiDate = safeAddMonths(disbDate, 12)
+          if (lastKistiDate?.substring(0, 7) === currentYM && !paidThisMonth) {
+            lastKistiList.push({ ...member, loan_disbursement_date: disbDateStr, lastKistiDate })
+          }
+
+          if (disbDate.getFullYear() === currentYear) {
+            let countCurrentYear = 0
+            const datesCurrentYear = []
+            for (let i = 1; i <= 12; i++) {
+              const kistiDate = safeAddMonths(disbDate, i)
+              if (!kistiDate) continue
+              const kistiYM = kistiDate.substring(0, 7)
+              if (kistiYM > currentYM) break
+              if (Number(kistiDate.substring(0, 4)) === currentYear) {
+                const paidMonth = member.last_paid_date &&
+                  String(member.last_paid_date).substring(0, 7) === kistiYM
+                if (!paidMonth) {
+                  countCurrentYear++
+                  datesCurrentYear.push(kistiDate)
+                }
+              }
+            }
+            if (countCurrentYear > 0) {
+              currentYearKistiList.push({
+                ...member,
+                loan_disbursement_date: disbDateStr,
+                countCurrentYear,
+                datesCurrentYear,
+              })
+              totalCurrentYearKistiCount += countCurrentYear
+            }
+          }
+        } catch (memberErr) {
+          console.warn('Error processing member for kisti:', member?.id, memberErr)
+        }
       }
 
       setStats({
-        totalMembers,
-        totalVOs,
-        todayPayments: todayCount,
-        tomorrowPayments: tomorrowCount,
-        nextWeekPayments: nextWeekCount,
-        todayConfirmed: todayConfirmedCount,
-        tomorrowConfirmed: tomorrowConfirmedCount,
-        nextWeekConfirmed: nextWeekConfirmedCount,
-        dueMembers,
-        pendingCollections: pendingCount,
-        totalDueAmount,
-        totalLoanApplications,
+        totalMembers: activeMembers.length,
+        totalVOs: voGroups.filter(vo => !vo.is_disabled).length,
+        todayPayments: todayList.length,
+        tomorrowPayments: tomorrowList.length,
+        nextWeekPayments: nextWeekList.length,
+        todayConfirmed: todayList.filter(member => member.is_confirmed).length,
+        tomorrowConfirmed: tomorrowList.filter(member => member.is_confirmed).length,
+        nextWeekConfirmed: nextWeekList.filter(member => member.is_confirmed).length,
+        dueMembers: activeMembers.filter(member => member.is_due).length,
+        pendingCollections: pendingCollectionsRes.count || 0,
+        totalDueAmount: activeMembers
+          .filter(member => member.extra_amount > 0)
+          .reduce((sum, member) => sum + (member.extra_amount || 0), 0),
+        totalLoanApplications: loanAppsRes.count || 0,
         todayLoanCount, todayLoanAmount,
         tomorrowLoanCount, tomorrowLoanAmount,
         todaySavingsCount, todaySavingsAmount,
         tomorrowSavingsCount, tomorrowSavingsAmount,
-        runningBooks,
-        totalNotes,
-        unwrittenKhata,
-        latePayers,
+        runningBooks: runningBooksRes.count || 0,
+        totalNotes: notesRes.count || 0,
+        unwrittenKhata: unwrittenKhataRes.count || 0,
+        latePayers: activeMembers.filter(member => member.is_late_payer).length,
         firstKistiCount: firstKistiList.length,
         secondKistiCount: secondKistiList.length,
         totalCurrentYearKistiCount,
-        currentYear: currentYearDhaka(),
+        currentYear,
         lastKistiCount: lastKistiList.length,
         firstKistiList,
         secondKistiList,

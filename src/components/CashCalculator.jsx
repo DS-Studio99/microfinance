@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { MdCalculate, MdRestartAlt, MdOutlinePayments, MdSave, MdDeleteOutline } from 'react-icons/md'
+import toast from 'react-hot-toast'
 
 const denominations = [
   { value: 1000, label: '১০০০ টাকা' },
@@ -40,13 +41,13 @@ const CashCalculator = () => {
 
   const handleSave = () => {
     localStorage.setItem('taka_calculator_counts', JSON.stringify(counts))
-    alert('হিসাব সেইভ করা হয়েছে!')
+    toast.success('হিসাব সেইভ করা হয়েছে!')
   }
 
   const handleDelete = () => {
     localStorage.removeItem('taka_calculator_counts')
     handleReset()
-    alert('সেইভ করা হিসাব ডিলিট করা হয়েছে!')
+    toast.success('সেইভ করা হিসাব ডিলিট করা হয়েছে!')
   }
 
   const formatBn = (num) => new Intl.NumberFormat('bn-BD').format(num)

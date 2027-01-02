@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useEffect, useState, useMemo } from 'react'
 import { useMembers } from '../hooks/useMembers'
 import { useVOGroups } from '../hooks/useVOGroups'
 // Note: useState is used directly for showFilters state
@@ -6,7 +6,6 @@ import MemberCard from '../components/MemberCard'
 import MemberFormModal from '../components/MemberFormModal'
 import DeleteConfirmModal from '../components/DeleteConfirmModal'
 import { MdPersonAdd, MdSearch, MdPeople, MdRefresh, MdClose, MdFilterList, MdTune } from 'react-icons/md'
-import { useState as useToggle } from 'react'
 
 const AllMembersPage = () => {
   const { members, loading, addMember, updateMember, deleteMember, quickUpdateField, markAsPaid, fetchMembers } = useMembers()
@@ -17,6 +16,7 @@ const AllMembersPage = () => {
   const [filterDue, setFilterDue] = useState('')
   const [filterCalled, setFilterCalled] = useState('')
   const [showFilters, setShowFilters] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(60)
 
   const [showAddModal, setShowAddModal] = useState(false)
   const [editMember, setEditMember] = useState(null)
@@ -36,6 +36,10 @@ const AllMembersPage = () => {
       return matchSearch && matchVO && matchDue && matchCalled
     })
   }, [members, searchQuery, filterVO, filterDue, filterCalled, disabledVoNumbers])
+
+  useEffect(() => { setVisibleCount(60) }, [searchQuery, filterVO, filterDue, filterCalled])
+
+  const visibleMembers = filteredMembers.slice(0, visibleCount)
 
   const handleEditSubmit = async (data) => { await updateMember(editMember.id, data); setEditMember(null) }
   const handleDeleteConfirm = async () => {
@@ -75,6 +79,8 @@ const AllMembersPage = () => {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button
               id="refresh-members-btn"
+              type="button"
+              aria-label="সদস্য তালিকা রিফ্রেশ করুন"
               onClick={fetchMembers}
               className="btn-ghost"
               style={{ padding: '0.6rem 0.9rem' }}
@@ -100,7 +106,8 @@ const AllMembersPage = () => {
               <MdSearch style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', fontSize: 18 }} />
               <input
                 id="search-members"
-                type="text"
+                type="search"
+                aria-label="নাম বা মোবাইল নম্বর দিয়ে সদস্য খুঁজুন"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="নাম বা মোবাইল নম্বর খুঁজুন..."
@@ -109,6 +116,8 @@ const AllMembersPage = () => {
               />
             </div>
             <button
+              type="button"
+              aria-expanded={showFilters}
               onClick={() => setShowFilters(f => !f)}
               style={{
                 display: 'flex', alignItems: 'center', gap: 5,
@@ -164,7 +173,7 @@ const AllMembersPage = () => {
                 },
               ].map(({ id, val, onChange, options }) => (
                 <select
-                  key={id} id={id}
+                  key={id} id={id} aria-label={options[0].l}
                   value={val}
                   onChange={e => onChange(e.target.value)}
                   className="field-input"
@@ -210,7 +219,7 @@ const AllMembersPage = () => {
         {/* ── Member cards ── */}
         {!loading && filteredMembers.length > 0 && (
           <div className="members-grid">
-            {filteredMembers.map(member => (
+            {visibleMembers.map(member => (
               <MemberCard
                 key={member.id}
                 member={member}
@@ -223,6 +232,19 @@ const AllMembersPage = () => {
                 onMarkPaid={markAsPaid}
               />
             ))}
+          </div>
+        )}
+
+        {!loading && visibleCount < filteredMembers.length && (
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: 18 }}>
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => setVisibleCount(count => count + 60)}
+              style={{ padding: '0.7rem 1.2rem' }}
+            >
+              আরো দেখান ({Math.min(visibleCount, filteredMembers.length)} / {filteredMembers.length})
+            </button>
           </div>
         )}
 

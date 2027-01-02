@@ -107,7 +107,7 @@ const CollectionFormModal = ({ isOpen, onClose, onSubmit, voGroups }) => {
           <h2 style={{ margin: 0, color: '#fff', fontSize: 18, fontWeight: 700, fontFamily: "'Hind Siliguri', sans-serif" }}>
             নতুন কালেকশন এন্ট্রি
           </h2>
-          <button onClick={onClose} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'} onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}>
+          <button type="button" aria-label="বন্ধ করুন" onClick={onClose} style={{ background: 'rgba(255,255,255,0.1)', border: 'none', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.2)'} onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.1)'}>
             <MdClose style={{ fontSize: 20 }} />
           </button>
         </div>

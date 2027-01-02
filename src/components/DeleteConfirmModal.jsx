@@ -24,7 +24,7 @@ const DeleteConfirmModal = ({ isOpen, onClose, onConfirm, memberName, loading })
 
         {/* Close button */}
         <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '0 1rem 0' }}>
-          <button onClick={onClose} style={{ width: 30, height: 30, borderRadius: 8, border: 'none', background: '#f1f5f9', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+          <button type="button" aria-label="বন্ধ করুন" onClick={onClose} style={{ width: 30, height: 30, borderRadius: 8, border: 'none', background: '#f1f5f9', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
             <MdClose style={{ fontSize: 16 }} />
           </button>
         </div>

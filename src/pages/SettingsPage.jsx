@@ -3,6 +3,7 @@ import { MdSettings, MdEditDocument, MdSecurity, MdDelete, MdCloudDownload, MdCl
 import { getCloudBackups, fetchCloudBackupData, restoreDataToDB, generateBackupData, uploadBackupToCloud, describeRestoreResult } from '../lib/backupService'
 import { todayDhaka, dhakaTimeString, DHAKA_TIME_ZONE } from '../lib/date'
 import { useAuthStore, selectIsAdmin, updateOwnToggles } from '../store/authStore'
+import toast from 'react-hot-toast'
 
 const SettingsPage = () => {
   const isAdmin = useAuthStore(selectIsAdmin)
@@ -10,11 +11,11 @@ const SettingsPage = () => {
   const allowDelete = useAuthStore((state) => state.allowOwnDelete)
   const toggleAllowEdit = async () => {
     const { error } = await updateOwnToggles({ allowOwnEdit: !allowEdit })
-    if (error) alert('সেটিং সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।')
+    if (error) toast.error('সেটিং সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।')
   }
   const toggleAllowDelete = async () => {
     const { error } = await updateOwnToggles({ allowOwnDelete: !allowDelete })
-    if (error) alert('সেটিং সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।')
+    if (error) toast.error('সেটিং সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।')
   }
   const [backupLoading, setBackupLoading] = useState(false)
   const [restoreLoading, setRestoreLoading] = useState(false)
@@ -39,7 +40,7 @@ const SettingsPage = () => {
   }, [])
 
   const handleBackup = async () => {
-    if (!isAdmin) return alert('শুধু admin ব্যাকআপ নিতে পারবেন।')
+    if (!isAdmin) return toast.error('শুধু admin ব্যাকআপ নিতে পারবেন।')
     setBackupLoading(true)
     try {
       // backupService-এর একই code: paginationসহ সব row, কোনো টেবিল
@@ -57,18 +58,18 @@ const SettingsPage = () => {
       setTimeout(() => {
         document.body.removeChild(a)
         window.URL.revokeObjectURL(url)
-        alert('ব্যাকআপ সফলভাবে ডাউনলোড হয়েছে!')
+        toast.success('ব্যাকআপ সফলভাবে ডাউনলোড হয়েছে!')
       }, 1000)
     } catch (err) {
       console.error(err)
-      alert(`ব্যাকআপ তৈরি করা যায়নি: ${err.message}`)
+      toast.error(`ব্যাকআপ তৈরি করা যায়নি: ${err.message}`)
     } finally {
       setBackupLoading(false)
     }
   }
 
   const handleRestore = async (event) => {
-    if (!isAdmin) { event.target.value = ''; return alert('শুধু admin রিস্টোর করতে পারবেন।') }
+    if (!isAdmin) { event.target.value = ''; return toast.error('শুধু admin রিস্টোর করতে পারবেন।') }
     const file = event.target.files[0]
     if (!file) return
 
@@ -84,10 +85,15 @@ const SettingsPage = () => {
       try {
         const backupData = JSON.parse(e.target.result)
         const restoreResult = await restoreDataToDB(backupData)
-        alert(describeRestoreResult(restoreResult) + (restoreResult.allOk ? '\nদয়া করে পেজটি রিফ্রেশ করুন।' : ''))
-        if (restoreResult.allOk) window.location.reload()
+        const restoreMessage = describeRestoreResult(restoreResult)
+        if (restoreResult.allOk) {
+          toast.success(restoreMessage, { duration: 10000 })
+          setTimeout(() => window.location.reload(), 1200)
+        } else {
+          toast.error(restoreMessage, { duration: 10000 })
+        }
       } catch (err) {
-        alert(err.message || 'ফাইলটি সঠিক নয় অথবা রিস্টোর করতে সমস্যা হয়েছে।')
+        toast.error(err.message || 'ফাইলটি সঠিক নয় অথবা রিস্টোর করতে সমস্যা হয়েছে।')
         console.error(err)
       } finally {
         setRestoreLoading(false)
@@ -96,7 +102,7 @@ const SettingsPage = () => {
     }
 
     reader.onerror = () => {
-      alert('ফাইলটি পড়তে সমস্যা হয়েছে।')
+      toast.error('ফাইলটি পড়তে সমস্যা হয়েছে।')
       setRestoreLoading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
     }
@@ -105,7 +111,7 @@ const SettingsPage = () => {
   }
 
   const handleInstantCloudBackup = async () => {
-    if (!isAdmin) return alert('শুধু admin ব্যাকআপ নিতে পারবেন।')
+    if (!isAdmin) return toast.error('শুধু admin ব্যাকআপ নিতে পারবেন।')
     setBackupLoading(true)
     try {
       const todayStr = todayDhaka()
@@ -115,28 +121,33 @@ const SettingsPage = () => {
       const jsonString = await generateBackupData()
       await uploadBackupToCloud(jsonString, fileName)
       
-      alert('ক্লাউডে ব্যাকআপ সফলভাবে সেভ হয়েছে!')
+      toast.success('ক্লাউডে ব্যাকআপ সফলভাবে সেভ হয়েছে!')
       loadCloudBackups() // Refresh the list
     } catch (err) {
       console.error(err)
-      alert(`ক্লাউডে ব্যাকআপ সেভ করা যায়নি: ${err.message}`)
+      toast.error(`ক্লাউডে ব্যাকআপ সেভ করা যায়নি: ${err.message}`)
     } finally {
       setBackupLoading(false)
     }
   }
 
   const handleCloudRestore = async (fileName) => {
-    if (!isAdmin) return alert('শুধু admin রিস্টোর করতে পারবেন।')
+    if (!isAdmin) return toast.error('শুধু admin রিস্টোর করতে পারবেন।')
     if (!window.confirm(`আপনি কি নিশ্চিত যে আপনি '${fileName}' থেকে ডাটা রিস্টোর করতে চান? এটি সাইটের বর্তমান ডাটা ওভাররাইট করবে! রিস্টোরের আগে বর্তমান ডাটার একটি ব্যাকআপ ক্লাউডে রাখা হবে।`)) return
     
     setRestoreLoading(true)
     try {
       const backupData = await fetchCloudBackupData(fileName)
       const restoreResult = await restoreDataToDB(backupData)
-      alert(describeRestoreResult(restoreResult) + (restoreResult.allOk ? '\nদয়া করে পেজটি রিফ্রেশ করুন।' : ''))
-      if (restoreResult.allOk) window.location.reload()
+      const restoreMessage = describeRestoreResult(restoreResult)
+      if (restoreResult.allOk) {
+        toast.success(restoreMessage, { duration: 10000 })
+        setTimeout(() => window.location.reload(), 1200)
+      } else {
+        toast.error(restoreMessage, { duration: 10000 })
+      }
     } catch (err) {
-      alert(err.message || 'ক্লাউড থেকে রিস্টোর করতে সমস্যা হয়েছে।')
+      toast.error(err.message || 'ক্লাউড থেকে রিস্টোর করতে সমস্যা হয়েছে।')
       console.error(err)
     } finally {
       setRestoreLoading(false)

@@ -177,6 +177,9 @@ const ThreeDotMenu = ({ onEdit, onDelete, allowEdit, allowDelete }) => {
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button
+        type="button"
+        aria-label="সদস্যের অপশন"
+        aria-expanded={open}
         onClick={e => { e.stopPropagation(); setOpen(o => !o) }}
         style={{
           width: 24, height: 24, borderRadius: 6,

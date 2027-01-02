@@ -1,16 +1,25 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 
 const SplashScreen = ({ onFinish }) => {
   const [phase, setPhase] = useState(0)
 
+  // Keep the brand moment brief; routes/auth load underneath it.
+  const particles = useMemo(() => Array.from({ length: 12 }, (_, i) => ({
+    size: 1 + ((i * 7) % 3),
+    bottom: (i * 11) % 30,
+    left: 5 + i * 8,
+    duration: 3 + (i % 4),
+    delay: i * 0.08,
+  })), [])
+
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase(1), 200)
-    const t2 = setTimeout(() => setPhase(2), 800)
-    const t3 = setTimeout(() => setPhase(3), 1600)
-    const t4 = setTimeout(() => setPhase(4), 2400)
+    const t1 = setTimeout(() => setPhase(1), 40)
+    const t2 = setTimeout(() => setPhase(2), 180)
+    const t3 = setTimeout(() => setPhase(3), 360)
+    const t4 = setTimeout(() => setPhase(4), 560)
     const t5 = setTimeout(() => {
       onFinish()
-    }, 3500)
+    }, 900)
 
     return () => {
       clearTimeout(t1)
@@ -124,18 +133,18 @@ const SplashScreen = ({ onFinish }) => {
         }} />
 
         {/* Floating particles */}
-        {[...Array(12)].map((_, i) => (
+        {particles.map((particle, i) => (
           <div
             key={i}
             style={{
               position: 'absolute',
-              width: Math.random() * 3 + 1,
-              height: Math.random() * 3 + 1,
+              width: particle.size,
+              height: particle.size,
               borderRadius: '50%',
               background: ['#818cf8', '#a78bfa', '#38bdf8', '#34d399', '#c084fc'][i % 5],
-              bottom: `${Math.random() * 30}%`,
-              left: `${5 + i * 8}%`,
-              animation: `splashParticleFloat ${3 + Math.random() * 4}s ${i * 0.4}s ease-in-out infinite`,
+              bottom: `${particle.bottom}%`,
+              left: `${particle.left}%`,
+              animation: `splashParticleFloat ${particle.duration}s ${particle.delay}s ease-in-out infinite`,
               opacity: phase >= 1 ? 1 : 0,
             }}
           />
