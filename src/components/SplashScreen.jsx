@@ -1,153 +1,181 @@
-import React, { useEffect, useState } from 'react'
-import { HiUsers, HiChartBar, HiShieldCheck } from 'react-icons/hi2'
+import React, { useEffect, useRef, useState } from 'react'
 import BrandEmblem from './BrandEmblem'
 
 /**
- * Splash — brief brand moment (~1.3s); routes/auth load underneath.
- * CSS 3D coin flip-in, orbiting work chips (সদস্য / কিস্তি / নিরাপদ),
- * name reveal, progress shimmer, then a soft fade into the app.
- * No animation library here, so the first bundle stays light.
+ * Splash v2 — cinematic brand sequence (~2.65s), routes/auth load underneath.
+ * Darkness → light line + converging particles → geometric mark assembles
+ * in 3D (ring draws, bars rise, gold trend line) → name letters reveal →
+ * tagline → thin progress line → soft fade into login. Tap to skip.
+ * Reduced motion: short fade. onFinish contract unchanged.
  */
-const CHIPS = [
-  { icon: HiUsers, label: 'সদস্য', x: '-118px', y: '-64px', delay: '0.35s', color: '#60a5fa' },
-  { icon: HiChartBar, label: 'কিস্তি', x: '118px', y: '-58px', delay: '0.45s', color: '#34d399' },
-  { icon: HiShieldCheck, label: 'নিরাপদ', x: '0px', y: '96px', delay: '0.55s', color: '#fbbf24' },
+const NAME = 'SM BRAC PANEL'
+const PARTICLES = [
+  { x: '-150px', y: '-90px', d: '0s' },
+  { x: '140px', y: '-110px', d: '0.08s' },
+  { x: '-170px', y: '40px', d: '0.14s' },
+  { x: '165px', y: '70px', d: '0.05s' },
+  { x: '-80px', y: '-150px', d: '0.18s' },
+  { x: '90px', y: '140px', d: '0.11s' },
+  { x: '-120px', y: '130px', d: '0.2s' },
+  { x: '180px', y: '-30px', d: '0.16s' },
 ]
 
 const SplashScreen = ({ onFinish }) => {
   const [leaving, setLeaving] = useState(false)
+  const doneRef = useRef(false)
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const total = reduce ? 700 : 1300
-    const t1 = setTimeout(() => setLeaving(true), total - 280)
-    const t2 = setTimeout(onFinish, total)
+    const total = reduce ? 750 : 2650
+    const finish = () => {
+      if (doneRef.current) return
+      doneRef.current = true
+      onFinish()
+    }
+    const t1 = setTimeout(() => setLeaving(true), total - 420)
+    const t2 = setTimeout(finish, total)
     return () => {
       clearTimeout(t1)
       clearTimeout(t2)
     }
   }, [onFinish])
 
+  const skip = () => {
+    if (doneRef.current) return
+    setLeaving(true)
+    setTimeout(() => {
+      if (!doneRef.current) {
+        doneRef.current = true
+        onFinish()
+      }
+    }, 260)
+  }
+
   return (
     <div
       role="status"
       aria-label="SM Brac Panel লোড হচ্ছে"
+      onClick={skip}
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
       style={{
         background:
-          'radial-gradient(1100px 600px at 85% -10%, rgba(124,58,237,0.45), transparent 60%),' +
-          'radial-gradient(900px 550px at -10% 110%, rgba(16,185,129,0.32), transparent 60%),' +
-          'radial-gradient(700px 500px at 50% 115%, rgba(245,158,11,0.20), transparent 60%),' +
-          'linear-gradient(160deg, #0b0620 0%, #150a38 45%, #071a2e 100%)',
+          'radial-gradient(900px 520px at 50% 30%, rgba(13,84,74,0.35), transparent 62%),' +
+          'radial-gradient(760px 480px at 85% 105%, rgba(15,42,78,0.5), transparent 60%),' +
+          'linear-gradient(168deg, #04070f 0%, #060d1c 52%, #03060d 100%)',
         opacity: leaving ? 0 : 1,
-        transform: leaving ? 'scale(1.04)' : 'scale(1)',
-        transition: 'opacity 0.28s ease-in, transform 0.28s ease-in',
+        transform: leaving ? 'scale(1.025)' : 'scale(1)',
+        transition: 'opacity 0.42s cubic-bezier(0.4,0,0.2,1), transform 0.42s cubic-bezier(0.4,0,0.2,1)',
       }}
     >
-      {/* faint perspective grid floor */}
+      {/* faint fine grid + vignette */}
       <div
         aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
         style={{
-          position: 'absolute',
-          left: '-25%',
-          right: '-25%',
-          bottom: '-12%',
-          height: '46%',
           backgroundImage:
-            'linear-gradient(rgba(129,140,248,0.16) 1px, transparent 1px),' +
-            'linear-gradient(90deg, rgba(129,140,248,0.16) 1px, transparent 1px)',
-          backgroundSize: '44px 44px',
-          transform: 'perspective(520px) rotateX(64deg)',
-          transformOrigin: 'bottom',
-          maskImage: 'linear-gradient(to top, rgba(0,0,0,0.9), transparent)',
-          WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.9), transparent)',
+            'linear-gradient(rgba(148,184,220,0.045) 1px, transparent 1px),' +
+            'linear-gradient(90deg, rgba(148,184,220,0.045) 1px, transparent 1px)',
+          backgroundSize: '56px 56px',
+          maskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, black, transparent)',
+          WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, black, transparent)',
         }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{ background: 'radial-gradient(ellipse at 50% 45%, transparent 46%, rgba(0,0,0,0.55) 100%)' }}
       />
 
       <div className="relative z-10 flex flex-col items-center px-8">
-        {/* emblem + orbiting chips */}
-        <div className="relative flex items-center justify-center" style={{ width: 300, height: 230 }}>
-          {[168, 224].map((d, i) => (
-            <div
-              key={d}
+        <div className="relative flex items-center justify-center" style={{ width: 280, height: 210 }}>
+          {/* converging particles */}
+          {PARTICLES.map((p, i) => (
+            <span
+              key={i}
               aria-hidden="true"
-              className="splash-ring"
+              className="particle-converge absolute left-1/2 top-1/2 rounded-full"
               style={{
-                position: 'absolute',
-                width: d,
-                height: d,
-                borderRadius: '50%',
-                border: `1px solid rgba(167,139,250,${i === 0 ? 0.35 : 0.16})`,
-                animationDelay: `${0.15 + i * 0.12}s`,
+                width: 3,
+                height: 3,
+                background: i % 3 === 0 ? '#f5d08a' : '#5eead4',
+                boxShadow: '0 0 8px rgba(94,234,212,0.8)',
+                '--px': p.x,
+                '--py': p.y,
+                animationDelay: p.d,
               }}
             />
           ))}
-
-          <BrandEmblem size={118} variant="splash" />
-
-          {CHIPS.map(({ icon: Icon, label, x, y, delay, color }) => (
-            <div
-              key={label}
-              aria-hidden="true"
-              className="splash-chip absolute left-1/2 top-1/2 flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold text-white"
-              style={{
-                '--chip-x': x,
-                '--chip-y': y,
-                animationDelay: delay,
-                background: 'rgba(255,255,255,0.09)',
-                border: '1px solid rgba(255,255,255,0.18)',
-                backdropFilter: 'blur(10px)',
-                boxShadow: '0 10px 24px rgba(2,6,23,0.45)',
-              }}
-            >
-              <Icon style={{ color, fontSize: 15 }} />
-              {label}
-            </div>
-          ))}
+          {/* opening light line */}
+          <span aria-hidden="true" className="light-line absolute left-1/2 top-1/2" />
+          {/* halo */}
+          <span
+            aria-hidden="true"
+            className="halo-in absolute rounded-full"
+            style={{
+              width: 190,
+              height: 190,
+              background: 'radial-gradient(circle, rgba(16,185,129,0.20), transparent 65%)',
+              filter: 'blur(6px)',
+            }}
+          />
+          <BrandEmblem size={128} variant="splash" />
         </div>
 
+        {/* name — letter reveal */}
         <h1
-          className="splash-rise mt-2 text-center font-black tracking-tight text-white"
+          aria-label="SM Brac Panel"
+          className="mt-4 text-center text-white"
           style={{
-            fontFamily: "'Inter', sans-serif",
-            fontSize: 'clamp(1.9rem, 7vw, 3rem)',
-            lineHeight: 1.1,
-            animationDelay: '0.38s',
+            fontSize: 'clamp(1.55rem, 6vw, 2.4rem)',
+            fontWeight: 700,
+            letterSpacing: '0.32em',
+            textIndent: '0.32em',
+            lineHeight: 1.25,
           }}
         >
-          SM{' '}
-          <span
-            style={{
-              background: 'linear-gradient(92deg, #a5b4fc, #c4b5fd 45%, #6ee7b7)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
-          >
-            Brac Panel
-          </span>
+          {NAME.split('').map((ch, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className="letter-in inline-block"
+              style={{
+                animationDelay: `${1.35 + i * 0.045}s`,
+                color: i < 2 ? '#5eead4' : '#f8fafc',
+                whiteSpace: 'pre',
+              }}
+            >
+              {ch}
+            </span>
+          ))}
         </h1>
 
+        {/* gold hairline divider */}
+        <span aria-hidden="true" className="hairline-in mt-5 block" />
+
         <p
-          className="splash-rise mt-2 text-center text-[15px] font-medium tracking-wide"
-          style={{ color: 'rgba(196,181,253,0.92)', animationDelay: '0.55s' }}
+          className="fade-late mt-5 text-center text-[15px] font-normal tracking-wide"
+          style={{ color: 'rgba(203,213,225,0.82)', animationDelay: '1.95s' }}
         >
           সদস্য · ঋণ · কিস্তি — সব হিসাব এক জায়গায়
         </p>
 
+        {/* thin progress line */}
         <div
           aria-hidden="true"
-          className="mt-8 overflow-hidden rounded-full"
-          style={{ width: 208, height: 4, background: 'rgba(129,140,248,0.18)' }}
+          className="mt-10 overflow-hidden"
+          style={{ width: 180, height: 1.5, background: 'rgba(148,184,220,0.16)' }}
         >
-          <div
-            className="splash-bar-fill h-full rounded-full"
-            style={{
-              background: 'linear-gradient(90deg, #6366f1, #a855f7, #10b981, #f59e0b)',
-              backgroundSize: '200% 100%',
-            }}
-          />
+          <div className="progress-line h-full" />
         </div>
       </div>
+
+      <p
+        aria-hidden="true"
+        className="fade-late absolute bottom-8 left-0 right-0 text-center text-[11px] tracking-[0.28em]"
+        style={{ color: 'rgba(148,163,184,0.55)', animationDelay: '2.1s' }}
+      >
+        MICROFINANCE MANAGEMENT
+      </p>
     </div>
   )
 }

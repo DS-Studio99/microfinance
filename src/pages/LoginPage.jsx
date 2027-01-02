@@ -2,29 +2,15 @@ import React, { useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { MdEmail, MdLock, MdVisibility, MdVisibilityOff, MdArrowForward } from 'react-icons/md'
 import { RiShieldCheckLine } from 'react-icons/ri'
-import {
-  HiUsers,
-  HiChartBar,
-  HiClipboardDocumentList,
-  HiBanknotes,
-} from 'react-icons/hi2'
 import toast from 'react-hot-toast'
 import BrandEmblem from '../components/BrandEmblem'
 
-const FEATURES = [
-  { icon: HiUsers, label: 'সদস্য ও VO গ্রুপ', desc: 'সব সদস্যের তথ্য এক জায়গায়', color: '#60a5fa', bg: 'rgba(59,130,246,0.18)' },
-  { icon: HiBanknotes, label: 'ঋণ ও কিস্তি', desc: 'আজ, আগামীকাল ও বকেয়া কিস্তির হিসাব', color: '#34d399', bg: 'rgba(16,185,129,0.18)' },
-  { icon: HiChartBar, label: 'রিপোর্ট', desc: 'বকেয়া ও লেটকারী রিপোর্ট মুহূর্তে', color: '#fbbf24', bg: 'rgba(245,158,11,0.18)' },
-  { icon: HiClipboardDocumentList, label: 'কালেকশন ও খাতা', desc: 'দৈনিক কালেকশন ও খাতা-লেখা তালিকা', color: '#c4b5fd', bg: 'rgba(139,92,246,0.20)' },
-]
-
-const CHIPS = [
-  { icon: HiUsers, label: 'সদস্য', color: '#60a5fa' },
-  { icon: HiBanknotes, label: 'কিস্তি', color: '#34d399' },
-  { icon: HiChartBar, label: 'রিপোর্ট', color: '#fbbf24' },
-  { icon: RiShieldCheckLine, label: 'নিরাপদ', color: '#c4b5fd' },
-]
-
+/**
+ * Login v2 — premium fintech panel. Deep navy, emerald accent, gold
+ * hairlines, glass depth, staggered entrance. Auth logic identical to
+ * before: same Supabase sign-in, same Bengali error toasts, same
+ * loading / show-password behaviour. Only the visual layer changed.
+ */
 const LoginPage = () => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -34,14 +20,14 @@ const LoginPage = () => {
   const [shaking, setShaking] = useState(false)
   const cardRef = useRef(null)
 
-  /* gentle 3D tilt (fine-pointer devices only; touch stays static) */
+  /* subtle 3D tilt (fine-pointer devices only; touch stays static) */
   const handleTilt = (e) => {
     const el = cardRef.current
     if (!el || !window.matchMedia('(pointer: fine)').matches) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const r = el.getBoundingClientRect()
-    const rx = -((e.clientY - r.top) / r.height - 0.5) * 7
-    const ry = ((e.clientX - r.left) / r.width - 0.5) * 8
+    const rx = -((e.clientY - r.top) / r.height - 0.5) * 4
+    const ry = ((e.clientX - r.left) / r.width - 0.5) * 5
     el.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
   }
   const resetTilt = () => {
@@ -75,153 +61,128 @@ const LoginPage = () => {
     }
   }
 
-  const inputWrap = (field) =>
-    `relative rounded-2xl transition-shadow duration-200 ${
+  const fieldWrap = (field) =>
+    `relative rounded-xl transition-all duration-300 ${
       focusedField === field
-        ? 'shadow-[0_0_0_2px_rgba(139,92,246,0.65),0_10px_28px_rgba(124,58,237,0.25)]'
-        : ''
+        ? 'shadow-[0_0_0_1px_rgba(52,211,153,0.75),0_0_0_5px_rgba(16,185,129,0.14),0_14px_34px_rgba(0,0,0,0.45)]'
+        : 'shadow-[0_0_0_1px_rgba(148,184,220,0.14)]'
     }`
   const inputCls =
-    'w-full rounded-2xl border border-white/10 bg-white/[0.06] py-3.5 pl-12 pr-12 text-[15px] text-slate-100 placeholder:text-slate-500 outline-none transition-colors focus:border-transparent focus:bg-white/[0.09] disabled:cursor-not-allowed disabled:opacity-55'
+    'w-full rounded-xl border-0 bg-[#0a1322]/90 py-[15px] pl-12 pr-12 text-[15px] text-slate-50 placeholder:text-slate-500 outline-none transition-colors focus:bg-[#0c1729] disabled:cursor-not-allowed disabled:opacity-55'
+
+  const brandName = (
+    <span style={{ letterSpacing: '0.30em', textIndent: '0.30em' }}>
+      <span style={{ color: '#5eead4' }}>SM</span>{' '}
+      <span className="text-slate-50">BRAC PANEL</span>
+    </span>
+  )
 
   return (
     <div
       className="relative flex min-h-dvh overflow-hidden"
       style={{
         background:
-          'radial-gradient(1000px 560px at 88% -10%, rgba(124,58,237,0.50), transparent 60%),' +
-          'radial-gradient(850px 520px at -12% 112%, rgba(16,185,129,0.34), transparent 60%),' +
-          'radial-gradient(650px 460px at 55% 118%, rgba(245,158,11,0.20), transparent 60%),' +
-          'linear-gradient(155deg, #0b0620 0%, #150a38 46%, #071a2e 100%)',
+          'radial-gradient(900px 540px at 50% -8%, rgba(13,84,74,0.38), transparent 62%),' +
+          'radial-gradient(820px 520px at 92% 108%, rgba(15,42,78,0.55), transparent 60%),' +
+          'linear-gradient(168deg, #04070f 0%, #060d1c 52%, #03060d 100%)',
       }}
     >
-      {/* perspective grid floor */}
+      {/* slow aurora + fine grid + vignette */}
+      <div aria-hidden="true" className="aurora pointer-events-none absolute inset-0" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute"
+        className="pointer-events-none absolute inset-0"
         style={{
-          left: '-25%',
-          right: '-25%',
-          bottom: '-14%',
-          height: '48%',
           backgroundImage:
-            'linear-gradient(rgba(129,140,248,0.15) 1px, transparent 1px),' +
-            'linear-gradient(90deg, rgba(129,140,248,0.15) 1px, transparent 1px)',
-          backgroundSize: '46px 46px',
-          transform: 'perspective(560px) rotateX(64deg)',
-          transformOrigin: 'bottom',
-          maskImage: 'linear-gradient(to top, rgba(0,0,0,0.9), transparent)',
-          WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.9), transparent)',
+            'linear-gradient(rgba(148,184,220,0.04) 1px, transparent 1px),' +
+            'linear-gradient(90deg, rgba(148,184,220,0.04) 1px, transparent 1px)',
+          backgroundSize: '56px 56px',
+          maskImage: 'radial-gradient(ellipse 75% 65% at 50% 42%, black, transparent)',
+          WebkitMaskImage: 'radial-gradient(ellipse 75% 65% at 50% 42%, black, transparent)',
         }}
       />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{ background: 'radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(0,0,0,0.55) 100%)' }}
+      />
 
-      {/* ══ LEFT: brand scene (desktop) ══ */}
-      <section className="relative z-10 hidden flex-1 flex-col items-center justify-center px-12 py-14 lg:flex">
-        <div
-          className="splash-rise flex flex-col items-center"
-        >
-          <BrandEmblem size={132} variant="login" />
-          <h1
-            className="mt-9 text-center text-4xl font-black tracking-tight text-white"
-            style={{ fontFamily: "'Inter', sans-serif" }}
-          >
-            SM{' '}
-            <span
-              style={{
-                background: 'linear-gradient(92deg, #a5b4fc, #c4b5fd 45%, #6ee7b7)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              Brac Panel
-            </span>
-          </h1>
-          <p className="mt-3 max-w-sm text-center text-[15px] leading-relaxed text-violet-200/85">
-            সদস্য, VO গ্রুপ, ঋণ ও কিস্তির সম্পূর্ণ হিসাব — স্মার্ট ও নিরাপদ প্যানেলে
+      {/* ══ LEFT: brand statement (desktop) ══ */}
+      <section className="relative z-10 hidden flex-1 flex-col justify-center px-16 py-14 lg:flex xl:px-24">
+        <div className="panel-in" style={{ animationDelay: '0.05s' }}>
+          <BrandEmblem size={104} variant="login" />
+          <h1 className="mt-10 text-[34px] font-bold leading-tight">{brandName}</h1>
+          <span aria-hidden="true" className="mt-6 block h-px w-16" style={{ background: 'linear-gradient(90deg, #f5d08a, transparent)' }} />
+          <p className="mt-6 max-w-md text-[17px] leading-relaxed text-slate-300/90">
+            সদস্য, VO গ্রুপ, ঋণ ও কিস্তির সম্পূর্ণ হিসাব —
+            নির্ভরযোগ্য ও নিরাপদ প্যানেলে।
           </p>
         </div>
 
-        <div className="mt-10 grid w-full max-w-md grid-cols-2 gap-3">
-          {FEATURES.map(({ icon: Icon, label, desc, color, bg }, i) => (
+        <dl className="panel-in mt-12 max-w-md" style={{ animationDelay: '0.22s' }}>
+          {[
+            ['সদস্য ও VO', 'সব সদস্যের তথ্য এক জায়গায়'],
+            ['ঋণ ও কিস্তি', 'আজ, আগামীকাল ও বকেয়ার হিসাব'],
+            ['রিপোর্ট ও খাতা', 'বকেয়া, লেটকারী ও কালেকশন'],
+          ].map(([k, v]) => (
             <div
-              key={label}
-              style={{ animationDelay: `${0.25 + i * 0.11}s` }}
-              className="splash-rise rounded-2xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur-md transition-transform duration-300 hover:-translate-y-1"
+              key={k}
+              className="flex items-baseline justify-between gap-8 border-t py-4"
+              style={{ borderColor: 'rgba(148,184,220,0.12)' }}
             >
-              <div
-                className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl text-lg"
-                style={{ background: bg, color }}
-              >
-                <Icon />
-              </div>
-              <p className="text-sm font-bold text-white">{label}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-400">{desc}</p>
+              <dt className="text-sm font-semibold tracking-wide text-slate-100">{k}</dt>
+              <dd className="text-right text-sm text-slate-400">{v}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
 
-      {/* ══ RIGHT / MOBILE: login card ══ */}
-      <main className="relative z-10 flex w-full flex-col items-center justify-center px-5 py-10 sm:px-8 lg:w-[520px] lg:shrink-0">
+      {/* ══ RIGHT / MOBILE: login panel ══ */}
+      <main className="relative z-10 flex w-full flex-col items-center justify-center px-5 py-10 sm:px-8 lg:w-[540px] lg:shrink-0">
         {/* mobile brand header */}
-        <div
-          className="splash-rise mb-7 flex flex-col items-center lg:hidden"
-        >
-          <BrandEmblem size={96} variant="login" />
-          <h1
-            className="mt-6 text-center text-[28px] font-black tracking-tight text-white"
-            style={{ fontFamily: "'Inter', sans-serif" }}
-          >
-            SM{' '}
-            <span
-              style={{
-                background: 'linear-gradient(92deg, #a5b4fc, #c4b5fd 45%, #6ee7b7)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              Brac Panel
-            </span>
-          </h1>
-          <p className="mt-1.5 text-center text-sm text-violet-200/85">
+        <div className="panel-in mb-8 flex flex-col items-center lg:hidden" style={{ animationDelay: '0.02s' }}>
+          <BrandEmblem size={84} variant="login" />
+          <h1 className="mt-6 text-center text-[21px] font-bold">{brandName}</h1>
+          <p className="mt-2.5 text-center text-sm text-slate-400">
             সদস্য · ঋণ · কিস্তি — সব হিসাব এক জায়গায়
           </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {CHIPS.map(({ icon: Icon, label, color }, i) => (
-              <span
-                key={label}
-                className="splash-rise flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1.5 text-[13px] font-semibold text-white backdrop-blur-md"
-                style={{ animationDelay: `${0.3 + i * 0.09}s` }}
-              >
-                <Icon style={{ color }} />
-                {label}
-              </span>
-            ))}
-          </div>
         </div>
 
-        <div style={{ perspective: 1100 }} className="w-full max-w-[420px]">
+        <div style={{ perspective: 1200 }} className="w-full max-w-[420px]">
           <div
             ref={cardRef}
             onPointerMove={handleTilt}
             onPointerLeave={resetTilt}
-            style={{ transformStyle: 'preserve-3d', transition: 'transform 0.25s ease-out' }}
-            className="relative rounded-[28px] border border-white/10 bg-white/[0.055] p-7 shadow-[0_36px_90px_rgba(2,6,23,0.65),inset_0_1px_0_rgba(255,255,255,0.10)] backdrop-blur-2xl sm:p-9"
+            style={{
+              transformStyle: 'preserve-3d',
+              transition: 'transform 0.35s cubic-bezier(0.22,1,0.36,1)',
+              background: 'linear-gradient(165deg, rgba(17,29,50,0.82), rgba(8,15,28,0.88))',
+              boxShadow:
+                '0 40px 90px rgba(0,0,0,0.60), 0 12px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08)',
+            }}
+            className="panel-in relative rounded-3xl p-7 backdrop-blur-2xl sm:p-9"
           >
-            {/* top gradient edge */}
+            {/* gradient border */}
             <div
               aria-hidden="true"
-              className="absolute inset-x-10 top-0 h-px"
-              style={{ background: 'linear-gradient(90deg, transparent, rgba(196,181,253,0.85), rgba(110,231,183,0.7), transparent)' }}
+              className="pointer-events-none absolute inset-0 rounded-3xl"
+              style={{
+                padding: 1,
+                background:
+                  'linear-gradient(160deg, rgba(94,234,212,0.45), rgba(148,184,220,0.14) 38%, rgba(245,208,138,0.30) 78%, rgba(148,184,220,0.08))',
+                WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+                WebkitMaskComposite: 'xor',
+                maskComposite: 'exclude',
+              }}
             />
 
-            <div className="mb-7" style={{ transform: 'translateZ(28px)' }}>
-              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-violet-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
+            <div className="field-in mb-8" style={{ animationDelay: '0.16s', transform: 'translateZ(24px)' }}>
+              <p className="mb-2.5 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.30em] text-teal-300/90">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)]" />
                 অ্যাডমিন অ্যাকাউন্ট
               </p>
-              <h2 className="text-[26px] font-extrabold leading-snug text-white">স্বাগতম 👋</h2>
-              <p className="mt-1 text-sm leading-relaxed text-slate-400">
+              <h2 className="text-[27px] font-bold leading-snug text-slate-50">স্বাগতম</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
                 আপনার ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন
               </p>
             </div>
@@ -230,18 +191,18 @@ const LoginPage = () => {
               onSubmit={handleLogin}
               className={shaking ? 'login-shake' : undefined}
               onAnimationEnd={() => setShaking(false)}
-              style={{ transform: 'translateZ(20px)' }}
+              style={{ transform: 'translateZ(18px)' }}
               noValidate
             >
-              <div className="mb-5">
-                <label htmlFor="login-email" className="mb-2 block text-[13px] font-bold text-violet-200">
+              <div className="field-in mb-5" style={{ animationDelay: '0.26s' }}>
+                <label htmlFor="login-email" className="mb-2 block text-[13px] font-semibold tracking-wide text-slate-300">
                   ইমেইল ঠিকানা
                 </label>
-                <div className={inputWrap('email')}>
+                <div className={fieldWrap('email')}>
                   <MdEmail
                     aria-hidden="true"
-                    className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xl transition-colors ${
-                      focusedField === 'email' ? 'text-violet-300' : 'text-violet-400/70'
+                    className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[19px] transition-colors ${
+                      focusedField === 'email' ? 'text-teal-300' : 'text-slate-500'
                     }`}
                   />
                   <input
@@ -259,15 +220,15 @@ const LoginPage = () => {
                 </div>
               </div>
 
-              <div className="mb-2">
-                <label htmlFor="login-password" className="mb-2 block text-[13px] font-bold text-violet-200">
+              <div className="field-in mb-7" style={{ animationDelay: '0.36s' }}>
+                <label htmlFor="login-password" className="mb-2 block text-[13px] font-semibold tracking-wide text-slate-300">
                   পাসওয়ার্ড
                 </label>
-                <div className={inputWrap('password')}>
+                <div className={fieldWrap('password')}>
                   <MdLock
                     aria-hidden="true"
-                    className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xl transition-colors ${
-                      focusedField === 'password' ? 'text-violet-300' : 'text-violet-400/70'
+                    className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[19px] transition-colors ${
+                      focusedField === 'password' ? 'text-teal-300' : 'text-slate-500'
                     }`}
                   />
                   <input
@@ -287,57 +248,55 @@ const LoginPage = () => {
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখান'}
                     aria-pressed={showPassword}
-                    className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center rounded-lg p-1.5 text-xl text-slate-500 transition-colors hover:text-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+                    className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center rounded-lg p-1.5 text-[19px] text-slate-500 transition-colors hover:text-teal-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
                   >
                     {showPassword ? <MdVisibilityOff /> : <MdVisibility />}
                   </button>
                 </div>
               </div>
 
-              <div aria-hidden="true" className="my-6 flex items-center gap-3">
-                <span className="h-px flex-1 bg-white/10" />
-                <span className="text-[11px] font-semibold tracking-wider text-slate-500">নিরাপদ সংযোগ</span>
-                <span className="h-px flex-1 bg-white/10" />
+              <div className="field-in" style={{ animationDelay: '0.46s' }}>
+                <button
+                  id="login-btn"
+                  type="submit"
+                  disabled={loading}
+                  className="group relative flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl py-[15px] text-base font-bold tracking-wide text-[#04120c] shadow-[0_16px_38px_rgba(16,185,129,0.32),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-200 hover:shadow-[0_20px_46px_rgba(16,185,129,0.42),inset_0_1px_0_rgba(255,255,255,0.35)] active:translate-y-px active:shadow-[0_8px_22px_rgba(16,185,129,0.30)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#060d1c]"
+                  style={{ background: 'linear-gradient(120deg, #5eead4 0%, #34d399 42%, #059669 100%)' }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                  />
+                  {loading ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="h-5 w-5 animate-spin rounded-full border-2 border-[#04120c]/30 border-t-[#04120c]"
+                      />
+                      লগইন হচ্ছে...
+                    </>
+                  ) : (
+                    <>
+                      লগইন করুন
+                      <MdArrowForward aria-hidden="true" className="text-lg transition-transform duration-300 group-hover:translate-x-1" />
+                    </>
+                  )}
+                </button>
               </div>
-
-              <button
-                id="login-btn"
-                type="submit"
-                disabled={loading}
-                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl py-4 text-base font-extrabold text-white shadow-[0_14px_36px_rgba(124,58,237,0.50)] transition-opacity disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#150a38]"
-                style={{ background: 'linear-gradient(120deg, #6d28d9 0%, #4f46e5 48%, #059669 130%)' }}
-              >
-                {/* shine sweep */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-                />
-                {loading ? (
-                  <>
-                    <span
-                      aria-hidden="true"
-                      className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white"
-                    />
-                    লগইন হচ্ছে...
-                  </>
-                ) : (
-                  <>
-                    লগইন করুন
-                    <MdArrowForward aria-hidden="true" className="text-lg transition-transform group-hover:translate-x-1" />
-                  </>
-                )}
-              </button>
             </form>
 
-            <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-xs text-slate-500" style={{ transform: 'translateZ(14px)' }}>
-              <RiShieldCheckLine aria-hidden="true" className="text-[15px] text-emerald-400" />
-              শুধুমাত্র অনুমোদিত অ্যাডমিনের জন্য
+            <p
+              className="field-in mt-7 flex items-center justify-center gap-1.5 text-center text-xs tracking-wide text-slate-500"
+              style={{ animationDelay: '0.56s', transform: 'translateZ(12px)' }}
+            >
+              <RiShieldCheckLine aria-hidden="true" className="text-[15px] text-emerald-400/90" />
+              নিরাপদ লগইন · শুধুমাত্র অনুমোদিত অ্যাডমিনের জন্য
             </p>
           </div>
         </div>
 
-        <p className="mt-7 hidden text-xs tracking-wide text-violet-300/50 lg:block">
-          © ২০২৭ SM Brac Panel
+        <p className="panel-in mt-8 text-[11px] tracking-[0.24em] text-slate-600" style={{ animationDelay: '0.65s' }}>
+          © ২০২৭ SM BRAC PANEL
         </p>
       </main>
     </div>
