@@ -7,6 +7,7 @@ import {
   MdToday, MdEvent, MdEventAvailable, MdCheckCircle, MdVerified,
   MdSearch, MdSchedule,
 } from 'react-icons/md'
+import BrandEmblem from '../BrandEmblem'
 import { formatDate, formatMoney, getDaysOverdue } from '../../lib/memberFormat'
 import { bengaliDigits, currentYearDhaka, dhakaDatePlusDays } from '../../lib/date'
 import {
@@ -20,16 +21,17 @@ import { useKistiMembers } from '../../hooks/useKistiMembers'
 // ৭টি কিস্তি রিপোর্টের অভিন্ন page (আগে প্রতিটি আলাদা ~৪০০ লাইনের ফাইল ছিল)।
 // variant অনুযায়ী শুধু config বদলায়: শিরোনাম, তারিখের window, রঙ, লেবেল।
 // হিসাব src/lib/kisti.js-এ, data hook src/hooks/useKistiMembers.js-এ।
+// ডিজাইন: নেভি + এমেরাল্ড + গোল্ড প্রফেশনাল থিম; সব spacing inline
+// (global * {margin:0;padding:0} Tailwind spacing utility মেরে ফেলে)।
 // ─────────────────────────────────────────────────────────────
 
-const DATE_GRADIENTS = [
-  ['#d97706', '#b45309'],
-  ['#f59e0b', '#d97706'],
-  ['#059669', '#047857'],
-  ['#0891b2', '#0e7490'],
-  ['#4f46e5', '#7c3aed'],
-  ['#e11d48', '#be123c'],
-]
+const FONT = "'Hind Siliguri', sans-serif"
+const NAVY = '#0d1f3c'
+const NAVY_DEEP = '#0a1628'
+const EMERALD = '#059669'
+const GOLD = '#d9c07a'
+const SLATE = '#64748b'
+const BORDER = '#e6edf5'
 
 const getConfig = (variant) => {
   const yearLabel = bengaliDigits(currentYearDhaka())
@@ -41,15 +43,12 @@ const getConfig = (variant) => {
       title: 'আজকের কিস্তি সংগ্রহ',
       subtitle: 'আজকের নির্ধারিত, সম্ভাব্য এবং সকল বকেয়া কিস্তির তালিকা',
       expectedBadge: 'আজ সম্ভাব্য তারিখ', regularBadge: 'আজ নির্ধারিত কিস্টি',
-      regularChipBg: '#fef3c7', regularChipColor: '#92400e',
-      dayLabel: 'আজ', regularBadgeBg: '#f59e0b',
-      summaryFirst: { label: 'মোট সংগ্রহ করতে হবে', g1: '#d97706', g2: '#b45309' },
-      emptyTitle: 'আজ কোনো সদস্যের কিস্তি নেই! 🎉',
+      dayLabel: 'আজ',
+      accent: '#b45309', accentBg: '#fffbeb', accentBorder: '#fde68a',
+      summaryFirst: { label: 'মোট সংগ্রহ করতে হবে', accent: '#d97706' },
+      emptyTitle: 'আজ কোনো সদস্যের কিস্তি নেই!',
       emptyText: 'আজকের দিনটি আপনার জন্য ফাঁকা।',
-      emptyGradient: 'linear-gradient(135deg,#fef3c7,#fde68a)', emptyBorder: '#fcd34d',
-      emptyIconColor: '#d97706', emptyTitleColor: '#92400e',
-      sectionLabel: 'ভিও-ভিত্তিক কিস্তির তালিকা', sectionColor: '#d97706',
-      gradients: DATE_GRADIENTS,
+      sectionLabel: 'ভিও-ভিত্তিক কিস্তির তালিকা',
     },
     tomorrow: {
       family: 'date', offsetDays: 1, icon: MdEvent,
@@ -58,15 +57,12 @@ const getConfig = (variant) => {
       title: 'আগামীকালের কিস্তি সংগ্রহ',
       subtitle: 'আগামীকালের নির্ধারিত, সম্ভাব্য এবং সকল বকেয়া কিস্তির তালিকা',
       expectedBadge: 'আগামীকাল সম্ভাব্য', regularBadge: 'আগামীকাল নির্ধারিত',
-      regularChipBg: '#fef3c7', regularChipColor: '#92400e',
-      dayLabel: 'কাল', regularBadgeBg: '#84cc16',
-      summaryFirst: { label: 'মোট সংগ্রহ করতে হবে', g1: '#84cc16', g2: '#4d7c0f' },
-      emptyTitle: 'আগামীকাল কোনো সদস্যের কিস্তি নেই! 🎉',
+      dayLabel: 'কাল',
+      accent: EMERALD, accentBg: '#ecfdf5', accentBorder: '#a7f3d0',
+      summaryFirst: { label: 'মোট সংগ্রহ করতে হবে', accent: '#10b981' },
+      emptyTitle: 'আগামীকাল কোনো সদস্যের কিস্তি নেই!',
       emptyText: 'আগামীকালকের দিনটি আপনার জন্য ফাঁকা।',
-      emptyGradient: 'linear-gradient(135deg,#ecfccb,#d9f99d)', emptyBorder: '#bef264',
-      emptyIconColor: '#65a30d', emptyTitleColor: '#3f6212',
-      sectionLabel: 'ভিও-ভিত্তিক কিস্তির তালিকা', sectionColor: '#65a30d',
-      gradients: DATE_GRADIENTS,
+      sectionLabel: 'ভিও-ভিত্তিক কিস্তির তালিকা',
     },
     nextWeek: {
       family: 'date', offsetDays: 7, icon: MdEventAvailable,
@@ -75,15 +71,12 @@ const getConfig = (variant) => {
       title: 'আগামী ৭ দিনের কিস্তি',
       subtitle: 'আগামী ১ সপ্তাহ পর যাদের কিস্তির তারিখ তাদের তালিকা (অ্যাডভান্স মনে করিয়ে দেয়ার জন্য)',
       expectedBadge: 'সম্ভাব্য তারিখ', regularBadge: 'নির্ধারিত কিস্টি',
-      regularChipBg: '#ccfbf1', regularChipColor: '#115e59',
-      dayLabel: '৭ দিন পর', regularBadgeBg: '#14b8a6',
-      summaryFirst: { label: 'মোট কিস্তি (৭ দিন পর)', g1: '#0f766e', g2: '#115e59' },
-      emptyTitle: '৭ দিন পর কোনো কিস্তি নেই! 🎉',
+      dayLabel: '৭ দিন পর',
+      accent: NAVY, accentBg: '#eef3f9', accentBorder: '#cbd8ea',
+      summaryFirst: { label: 'মোট কিস্তি (৭ দিন পর)', accent: '#34d399' },
+      emptyTitle: '৭ দিন পর কোনো কিস্তি নেই!',
       emptyText: 'আগামী সপ্তাহে কোনো সদস্যের কিস্তি সংগ্রহের তারিখ নেই।',
-      emptyGradient: 'linear-gradient(135deg,#ccfbf1,#99f6e4)', emptyBorder: '#5eead4',
-      emptyIconColor: '#0f766e', emptyTitleColor: '#134e4a',
-      sectionLabel: 'ভিও-ভিত্তিক কিস্তির তালিকা (আগামী ৭ দিন)', sectionColor: '#0f766e',
-      gradients: DATE_GRADIENTS,
+      sectionLabel: 'ভিও-ভিত্তিক কিস্তির তালিকা (আগামী ৭ দিন)',
     },
     first: {
       family: 'installment',
@@ -92,17 +85,11 @@ const getConfig = (variant) => {
       title: '১ম কিস্তি রিপোর্ট',
       subtitle: 'ঋণ বিতরণের ১ মাসের ১ম কিস্তির ভিও-ভিত্তিক রিপোর্ট',
       badgeText: (m) => `১ম কিস্তি: ${formatDate(m.kistiDate)}`,
-      badgeBg: '#e0e7ff', badgeColor: '#4338ca', badgeWeight: 700,
-      phoneColor: '#4f46e5',
-      actionColor: '#4338ca', actionHoverBg: '#eef2ff',
-      gradients: [
-        ['#4f46e5', '#7c3aed'], ['#0891b2', '#0e7490'], ['#059669', '#047857'],
-        ['#d97706', '#b45309'], ['#7c3aed', '#6d28d9'],
-      ],
+      accent: NAVY, accentBg: '#eef3f9', accentBorder: '#cbd8ea',
       summaryCards: ({ filteredMembers, byVO }) => [
-        { icon: MdPeople, label: '১ম কিস্তির সদস্য', value: filteredMembers.length, g1: '#4f46e5', g2: '#3730a3' },
-        { icon: MdGroups, label: 'ভিও সংখ্যা', value: byVO.length, g1: '#059669', g2: '#047857' },
-        { icon: MdCalendarToday, label: 'ধাপ', value: '১ম মাস', g1: '#0891b2', g2: '#0e7490' },
+        { icon: MdPeople, label: '১ম কিস্তির সদস্য', value: filteredMembers.length, accent: '#93c5fd' },
+        { icon: MdGroups, label: 'ভিও সংখ্যা', value: byVO.length, accent: '#34d399' },
+        { icon: MdCalendarToday, label: 'ধাপ', value: '১ম মাস', accent: GOLD },
       ],
       emptyText: '১ম কিস্তির কোনো সদস্য পাওয়া যায়নি',
     },
@@ -113,17 +100,11 @@ const getConfig = (variant) => {
       title: '২য় কিস্তি রিপোর্ট',
       subtitle: 'ঋণ বিতরণের ২য় মাসের কিস্তির ভিও-ভিত্তিক রিপোর্ট',
       badgeText: (m) => `২য় কিস্তি: ${formatDate(m.kistiDate)}`,
-      badgeBg: '#e0f2fe', badgeColor: '#0369a1', badgeWeight: 700,
-      phoneColor: '#4f46e5',
-      actionColor: '#0369a1', actionHoverBg: '#e0f2fe',
-      gradients: [
-        ['#0ea5e9', '#0284c7'], ['#059669', '#047857'], ['#4f46e5', '#7c3aed'],
-        ['#0891b2', '#0e7490'], ['#d97706', '#b45309'],
-      ],
+      accent: EMERALD, accentBg: '#ecfdf5', accentBorder: '#a7f3d0',
       summaryCards: ({ filteredMembers, byVO }) => [
-        { icon: MdPeople, label: '২য় কিস্তির সদস্য', value: filteredMembers.length, g1: '#0ea5e9', g2: '#0284c7' },
-        { icon: MdGroups, label: 'ভিও সংখ্যা', value: byVO.length, g1: '#059669', g2: '#047857' },
-        { icon: MdEventAvailable, label: 'ধাপ', value: '২য় মাস', g1: '#84cc16', g2: '#65a30d' },
+        { icon: MdPeople, label: '২য় কিস্তির সদস্য', value: filteredMembers.length, accent: '#34d399' },
+        { icon: MdGroups, label: 'ভিও সংখ্যা', value: byVO.length, accent: '#93c5fd' },
+        { icon: MdEventAvailable, label: 'ধাপ', value: '২য় মাস', accent: GOLD },
       ],
       emptyText: '২য় কিস্তির কোনো সদস্য পাওয়া যায়নি',
     },
@@ -134,13 +115,7 @@ const getConfig = (variant) => {
       title: 'শেষ কিস্তি তালিকা',
       subtitle: 'ঋণ দেওয়ার ১২তম মাসে যাদের শেষ কিস্তি পড়েছে (এই মাসের তালিকায়)',
       badgeText: (m) => `শেষ (১২তম) কিস্তি: ${formatDate(m.kistiDate)}`,
-      badgeBg: '#fce7f3', badgeColor: '#be185d', badgeWeight: 700,
-      phoneColor: '#ec4899',
-      actionColor: '#be185d', actionHoverBg: '#fdf2f8',
-      gradients: [
-        ['#ec4899', '#be185d'], ['#d97706', '#b45309'], ['#059669', '#047857'],
-        ['#4f46e5', '#3730a3'], ['#8b5cf6', '#6d28d9'],
-      ],
+      accent: '#92400e', accentBg: '#fffbeb', accentBorder: '#fde68a',
     },
     currentYear: {
       family: 'installment',
@@ -149,18 +124,12 @@ const getConfig = (variant) => {
       title: `${yearLabel} সালের কিস্তি রিপোর্ট`,
       subtitle: `${yearLabel} সালে বিতরণ করা ঋণের কিস্তি সংখ্যার ভিও-ভিত্তিক রিপোর্ট`,
       badgeText: (m) => `${yearLabel} এ ${m.countCurrentYear} টি কিস্তি`,
-      badgeBg: '#fce7f3', badgeColor: '#be185d', badgeWeight: 800,
-      phoneColor: '#4f46e5',
-      actionColor: '#b45309', actionHoverBg: '#fef3c7',
+      accent: '#b45309', accentBg: '#fffbeb', accentBorder: '#fde68a',
       showInstallmentTotals: true,
-      gradients: [
-        ['#d97706', '#b45309'], ['#ec4899', '#be185d'], ['#4f46e5', '#7c3aed'],
-        ['#059669', '#047857'], ['#0891b2', '#0e7490'],
-      ],
       summaryCards: ({ filteredMembers, byVO, totalInstallments }) => [
-        { icon: MdSchedule, label: `${yearLabel} এ মোট কিস্তি`, value: totalInstallments, g1: '#d97706', g2: '#b45309' },
-        { icon: MdPeople, label: 'সদস্য সংখ্যা', value: filteredMembers.length, g1: '#ec4899', g2: '#be185d' },
-        { icon: MdGroups, label: 'ভিও সংখ্যা', value: byVO.length, g1: '#4f46e5', g2: '#3730a3' },
+        { icon: MdSchedule, label: `${yearLabel} এ মোট কিস্তি`, value: totalInstallments, accent: GOLD },
+        { icon: MdPeople, label: 'সদস্য সংখ্যা', value: filteredMembers.length, accent: '#34d399' },
+        { icon: MdGroups, label: 'ভিও সংখ্যা', value: byVO.length, accent: '#93c5fd' },
       ],
       emptyText: `${yearLabel} সালে কোনো কিস্তি পাওয়া যায়নি`,
     },
@@ -168,16 +137,37 @@ const getConfig = (variant) => {
   return configs[variant]
 }
 
-// ── Overdue badge color (তারিখ-ভিত্তিক রিপোর্ট) ──────────
+// ── Overdue severity (তারিখ-ভিত্তিক রিপোর্ট; অর্থ আগের মতোই) ──
 const getOverdueSeverity = (days) => {
   if (!days) return null
-  if (days >= 15) return { bg: '#7f1d1d', border: '#991b1b', text: '#fff', label: 'জরুরি' }
-  if (days >= 10) return { bg: '#dc2626', border: '#ef4444', text: '#fff', label: 'গুরুতর' }
-  if (days >= 5) return { bg: '#ea580c', border: '#f97316', text: '#fff', label: 'মনোযোগ দিন' }
-  return { bg: '#d97706', border: '#f59e0b', text: '#fff', label: 'সামান্য' }
+  if (days >= 15) return { bg: '#fef2f2', border: '#fecaca', text: '#991b1b', label: 'জরুরি' }
+  if (days >= 10) return { bg: '#fef2f2', border: '#fecaca', text: '#dc2626', label: 'গুরুতর' }
+  if (days >= 5) return { bg: '#fffbeb', border: '#fde68a', text: '#b45309', label: 'মনোযোগ দিন' }
+  return { bg: '#fffbeb', border: '#fde68a', text: '#d97706', label: 'সামান্য' }
 }
 
-const chipClass = 'text-[10px] font-bold rounded-md px-1.5 py-px'
+const chipStyle = (bg, color, border) => ({
+  display: 'inline-flex', alignItems: 'center', gap: 3,
+  background: bg, color, border: `1px solid ${border}`,
+  fontSize: 10.5, fontWeight: 700, borderRadius: 20,
+  padding: '2px 8px', fontFamily: FONT, lineHeight: 1.5, whiteSpace: 'nowrap',
+})
+
+const AvatarTile = ({ name, accent, accentBg, accentBorder }) => (
+  <div style={{
+    width: 40, height: 40, borderRadius: 12, flexShrink: 0,
+    background: accentBg, border: `1px solid ${accentBorder}`,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    fontSize: 16, fontWeight: 800, color: accent, fontFamily: FONT,
+  }}>
+    {(name || '').trim().charAt(0) || 'স'}
+  </div>
+)
+
+const metaStyle = {
+  fontSize: 12, color: SLATE, display: 'inline-flex',
+  alignItems: 'center', gap: 3, fontFamily: FONT,
+}
 
 // ── তারিখ-ভিত্তিক সদস্য row ──────────────────────────────
 const DateKistiMemberRow = ({ member, config }) => {
@@ -189,68 +179,78 @@ const DateKistiMemberRow = ({ member, config }) => {
   const DayIcon = config.icon
 
   return (
-    <div
-      className="grid grid-cols-[1fr_auto] gap-2 px-4 py-3 border-b border-slate-50 items-center"
-      style={{ background: isExpected ? '#f0fdf4' : (days >= 30 ? '#fff9f9' : '#fff') }}
-    >
-      <div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-bold text-sm text-slate-900">{member.full_name}</span>
+    <div style={{
+      display: 'flex', alignItems: 'center', gap: 11,
+      padding: '12px 16px', borderBottom: '1px solid #f1f5f9',
+      background: isExpected ? '#f6fef9' : (days >= 30 ? '#fffafa' : '#fff'),
+    }}>
+      <AvatarTile name={member.full_name} accent={NAVY} accentBg="#eef3f9" accentBorder="#dbe5f0" />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <span style={{ fontWeight: 700, fontSize: 14, color: NAVY, fontFamily: FONT, lineHeight: 1.35 }}>
+            {member.full_name}
+          </span>
           {member.is_confirmed && (
-            <span className={`${chipClass} bg-emerald-50 text-emerald-500 flex items-center gap-0.5`}>
-              <MdVerified className="text-[11px]" /> নিশ্চিত
+            <span style={chipStyle('#ecfdf5', EMERALD, '#a7f3d0')}>
+              <MdVerified style={{ fontSize: 11 }} /> নিশ্চিত
             </span>
           )}
           {member.is_called && (
-            <span className={`${chipClass} bg-blue-100 text-blue-800`}>কল হয়েছে</span>
+            <span style={chipStyle('#eef3f9', NAVY, '#cbd8ea')}>কল হয়েছে</span>
           )}
           {isExpected && (
-            <span className={`${chipClass} bg-green-100 text-green-800`}>{config.expectedBadge}</span>
+            <span style={chipStyle('#ecfdf5', '#047857', '#a7f3d0')}>{config.expectedBadge}</span>
           )}
           {isRegular && (
-            <span className={chipClass} style={{ background: config.regularChipBg, color: config.regularChipColor }}>
+            <span style={chipStyle(config.accentBg, config.accent, config.accentBorder)}>
               {config.regularBadge}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-3 mt-1 flex-wrap">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 3, flexWrap: 'wrap' }}>
           {member.phone_number && (
-            <span className="text-xs text-slate-500 flex items-center gap-[3px]">
-              <MdPhone className="text-xs" />{member.phone_number}
+            <span style={metaStyle}>
+              <MdPhone style={{ fontSize: 12, color: '#94a3b8' }} />{member.phone_number}
             </span>
           )}
-          <span className="text-xs text-slate-500 flex items-center gap-[3px]">
-            <MdCalendarToday className="text-xs" />{formatDate(member.loan_payment_date)}
+          <span style={metaStyle}>
+            <MdCalendarToday style={{ fontSize: 12, color: '#94a3b8' }} />{formatDate(member.loan_payment_date)}
           </span>
           {member.loan_amount && (
-            <span className="text-xs text-slate-500 flex items-center gap-[3px]">
-              <MdAttachMoney className="text-xs" />{formatMoney(member.loan_amount)}
+            <span style={{ ...metaStyle, fontWeight: 700, color: '#475569' }}>
+              <MdAttachMoney style={{ fontSize: 12, color: EMERALD }} />{formatMoney(member.loan_amount)}
             </span>
           )}
         </div>
       </div>
       {days && sev && !isRegular && !isExpected && (
-        <div
-          className="rounded-[10px] px-2.5 py-[5px] text-center shrink-0 min-w-16"
-          style={{ background: sev.bg, color: sev.text }}
-        >
-          <div className="text-lg font-extrabold leading-none">{days}</div>
-          <div className="text-[9px] font-semibold mt-px opacity-90">দিন পূর্বে</div>
+        <div style={{
+          background: sev.bg, border: `1px solid ${sev.border}`, color: sev.text,
+          borderRadius: 12, padding: '6px 10px', textAlign: 'center',
+          flexShrink: 0, minWidth: 58,
+        }}>
+          <div style={{ fontSize: 18, fontWeight: 800, lineHeight: 1.1 }}>{days}</div>
+          <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: FONT, opacity: 0.85 }}>দিন পূর্বে</div>
         </div>
       )}
       {isExpected && (
-        <div className="bg-green-500 text-white rounded-[10px] px-2.5 py-[5px] text-center shrink-0 min-w-16">
-          <MdCheckCircle className="text-xl" />
-          <div className="text-[9px] font-bold mt-px">{config.dayLabel}</div>
+        <div style={{
+          background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857',
+          borderRadius: 12, padding: '6px 10px', textAlign: 'center',
+          flexShrink: 0, minWidth: 58,
+        }}>
+          <MdCheckCircle style={{ fontSize: 20 }} />
+          <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: FONT }}>{config.dayLabel}</div>
         </div>
       )}
       {isRegular && (
-        <div
-          className="text-white rounded-[10px] px-2.5 py-[5px] text-center shrink-0 min-w-16"
-          style={{ background: config.regularBadgeBg }}
-        >
-          <DayIcon className="text-xl" />
-          <div className="text-[9px] font-bold mt-px">{config.dayLabel}</div>
+        <div style={{
+          background: config.accentBg, border: `1px solid ${config.accentBorder}`, color: config.accent,
+          borderRadius: 12, padding: '6px 10px', textAlign: 'center',
+          flexShrink: 0, minWidth: 58,
+        }}>
+          <DayIcon style={{ fontSize: 20 }} />
+          <div style={{ fontSize: 9.5, fontWeight: 700, fontFamily: FONT }}>{config.dayLabel}</div>
         </div>
       )}
     </div>
@@ -259,50 +259,58 @@ const DateKistiMemberRow = ({ member, config }) => {
 
 // ── ক্রম-ভিত্তিক সদস্য row ───────────────────────────────
 const InstallmentKistiMemberRow = ({ member, config }) => (
-  <div className="grid grid-cols-[1fr_auto] gap-2 px-4 py-3 border-b border-slate-100 bg-white items-center">
-    <div>
-      <div className="flex items-center gap-2 flex-wrap">
-        <span className="font-bold text-sm text-slate-900">{member.full_name}</span>
+  <div style={{
+    display: 'flex', alignItems: 'center', gap: 11,
+    padding: '12px 16px', borderBottom: '1px solid #f1f5f9', background: '#fff',
+  }}>
+    <AvatarTile name={member.full_name} accent={config.accent} accentBg={config.accentBg} accentBorder={config.accentBorder} />
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <span style={{ fontWeight: 700, fontSize: 14, color: NAVY, fontFamily: FONT, lineHeight: 1.35 }}>
+          {member.full_name}
+        </span>
         {member.member_number && (
-          <span className="bg-slate-900 text-slate-200 px-[7px] py-0.5 rounded-md text-[10px] font-bold">
+          <span style={{
+            background: NAVY, color: '#dbeafe', padding: '2px 7px',
+            borderRadius: 6, fontSize: 10, fontWeight: 700, fontFamily: FONT,
+          }}>
             #{member.member_number}
           </span>
         )}
         {member.father_name && (
-          <span className="text-[11px] text-slate-400">({member.father_name})</span>
+          <span style={{ fontSize: 11, color: '#94a3b8', fontFamily: FONT }}>({member.father_name})</span>
         )}
       </div>
-      <div className="flex items-center gap-3 mt-1 flex-wrap text-xs text-slate-500">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 3, flexWrap: 'wrap' }}>
         {member.phone_number && (
           <a
             href={`tel:${member.phone_number}`}
-            className="no-underline flex items-center gap-[3px] font-semibold"
-            style={{ color: config.phoneColor }}
+            style={{ ...metaStyle, textDecoration: 'none', color: EMERALD, fontWeight: 600 }}
           >
-            <MdPhone className="text-xs" />{member.phone_number}
+            <MdPhone style={{ fontSize: 12 }} />{member.phone_number}
           </a>
         )}
         {member.loan_disbursement_date && (
-          <span className="flex items-center gap-[3px]">
-            <MdCalendarToday className="text-xs text-green-600" />
+          <span style={metaStyle}>
+            <MdCalendarToday style={{ fontSize: 12, color: EMERALD }} />
             বিতরণ: {formatDate(member.loan_disbursement_date)}
-          </span>
-        )}
-        {member.loan_amount && (
-          <span className="flex items-center gap-[3px]">
-            <MdAttachMoney className="text-xs text-emerald-600" />
-            {formatMoney(member.loan_amount)}
           </span>
         )}
       </div>
     </div>
-    <div className="text-right shrink-0">
-      <span
-        className="px-2.5 py-1 rounded-[10px] text-[11px] inline-block"
-        style={{ background: config.badgeBg, color: config.badgeColor, fontWeight: config.badgeWeight }}
-      >
+    <div style={{ textAlign: 'right', flexShrink: 0 }}>
+      <span style={{
+        display: 'inline-block', padding: '4px 10px', borderRadius: 10,
+        background: config.accentBg, border: `1px solid ${config.accentBorder}`,
+        color: config.accent, fontSize: 11.5, fontWeight: 800, fontFamily: FONT,
+      }}>
         {config.badgeText(member)}
       </span>
+      {member.loan_amount && (
+        <div style={{ marginTop: 4, fontSize: 13.5, fontWeight: 800, color: NAVY, fontFamily: FONT }}>
+          {formatMoney(member.loan_amount)}
+        </div>
+      )}
     </div>
   </div>
 )
@@ -326,81 +334,113 @@ const VOKistiCard = ({ vo, members, idx, navigateToVO, config }) => {
     members.reduce((sum, m) => sum + (m.countCurrentYear || 0), 0),
     [members]
   )
-  const [g1, g2] = config.gradients[idx % config.gradients.length]
   const voNumber = isDate ? vo.vo_number : (vo?.vo_number || members[0]?.vo_number)
   const DayIcon = config.icon
 
   return (
-    <div
-      className="bg-white rounded-[18px] overflow-hidden border border-[#e8edf3] shadow-[0_2px_12px_rgba(15,23,42,0.06)]"
-      style={{ animation: `slideUp 0.35s ease-out ${idx * (isDate ? 0.06 : 0.05)}s both` }}
-    >
+    <div style={{
+      background: '#fff', borderRadius: 18, overflow: 'hidden',
+      border: `1px solid ${BORDER}`,
+      boxShadow: '0 2px 12px rgba(13,31,60,0.06)',
+      animation: `slideUp 0.35s ease-out ${idx * (isDate ? 0.06 : 0.05)}s both`,
+    }}>
       <div
-        className="flex items-center gap-3 px-[1.1rem] py-4 cursor-pointer relative"
-        style={{ background: `linear-gradient(135deg,${g1},${g2})` }}
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
+        style={{
+          display: 'flex', alignItems: 'center', gap: 12,
+          padding: '14px 16px', cursor: 'pointer', position: 'relative',
+          background: expanded ? '#f8fafc' : '#fff',
+        }}
         onClick={() => setExpanded(e => !e)}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpanded(v => !v) } }}
       >
-        <div className="w-[42px] h-[42px] rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-          <MdGroups className="text-white text-[22px]" />
+        <div style={{
+          position: 'absolute', left: 0, top: 0, bottom: 0, width: 3,
+          background: `linear-gradient(180deg, ${config.accent}, ${GOLD})`,
+        }} />
+        <div style={{
+          width: 42, height: 42, borderRadius: 12, flexShrink: 0,
+          background: `linear-gradient(135deg, ${NAVY}, #123a6e)`,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          boxShadow: '0 4px 12px rgba(13,31,60,0.25)',
+        }}>
+          <MdGroups style={{ color: '#6ee7b7', fontSize: 22 }} />
         </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-base font-extrabold text-white leading-[1.2]">
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <p style={{ fontSize: 15.5, fontWeight: 800, color: NAVY, fontFamily: FONT, lineHeight: 1.3 }}>
             ভিও নং- {String(voNumber).padStart(2, '0')}
           </p>
           {vo?.vo_name && (
-            <p className={`text-xs ${isDate ? 'text-white/75' : 'text-white/80'}`}>{vo.vo_name}</p>
+            <p style={{ fontSize: 12, color: SLATE, fontFamily: FONT, marginTop: 1 }}>{vo.vo_name}</p>
           )}
         </div>
-        {isDate ? (
-          <div className="flex flex-col items-end gap-1">
-            <div className="bg-white/25 rounded-full px-2.5 py-[3px] flex items-center gap-[5px]">
-              <DayIcon className="text-white text-[13px]" />
-              <span className="text-[13px] font-extrabold text-white">{members.length} জন</span>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, flexShrink: 0 }}>
+          <div style={{
+            background: config.accentBg, border: `1px solid ${config.accentBorder}`,
+            borderRadius: 20, padding: '3px 10px',
+            display: 'flex', alignItems: 'center', gap: 5,
+          }}>
+            {isDate && <DayIcon style={{ color: config.accent, fontSize: 13 }} />}
+            <span style={{ fontSize: 12.5, fontWeight: 800, color: config.accent, fontFamily: FONT }}>
+              {members.length} জন{!isDate && config.showInstallmentTotals ? ` (${totalInstallments} কিস্তি)` : ''}
+            </span>
+          </div>
+          {isDate && maxDays > 0 && sev && (
+            <div style={{
+              background: sev.bg, border: `1px solid ${sev.border}`, borderRadius: 20,
+              padding: '2px 8px', fontSize: 10, fontWeight: 700, color: sev.text, fontFamily: FONT,
+            }}>
+              max {maxDays} দিন
             </div>
-            {maxDays > 0 && sev && (
-              <div className="bg-black/25 rounded-full px-2 py-0.5 text-[10px] font-bold text-white">
-                max {maxDays} দিন
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="bg-white/25 rounded-full px-2.5 py-[3px] text-[13px] font-extrabold text-white">
-            {members.length} জন{config.showInstallmentTotals ? ` (${totalInstallments} কিস্তি)` : ''}
-          </div>
-        )}
-        <div
-          className={`shrink-0 transition-transform duration-200 ${isDate ? 'text-white/80' : 'text-white'}`}
-          style={{ transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)' }}
-        >
-          <MdExpandMore className="text-[22px]" />
+          )}
+        </div>
+        <div style={{
+          width: 30, height: 30, borderRadius: '50%', flexShrink: 0,
+          background: '#f1f5f9', border: `1px solid ${BORDER}`,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          color: SLATE, transition: 'transform 0.25s',
+          transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
+        }}>
+          <MdExpandMore style={{ fontSize: 19 }} />
         </div>
       </div>
 
-      <div className={`flex ${expanded ? 'border-b border-slate-100' : ''}`}>
+      <div style={{ display: 'flex', borderTop: '1px solid #f1f5f9' }}>
         <button
           onClick={() => navigateToVO(voNumber)}
-          className="flex-1 flex items-center justify-center gap-1.5 p-[0.65rem] border-none border-b border-slate-100 bg-[#fafafa] text-[13px] font-bold cursor-pointer transition-colors"
-          style={{ color: isDate ? '#4338ca' : config.actionColor }}
-          onMouseEnter={e => e.currentTarget.style.background = isDate ? '#eef2ff' : config.actionHoverBg}
-          onMouseLeave={e => e.currentTarget.style.background = '#fafafa'}
+          style={{
+            flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+            padding: '11px 8px', border: 'none', background: '#fafbfc',
+            color: EMERALD, fontSize: 13, fontWeight: 700, fontFamily: FONT,
+            cursor: 'pointer', transition: 'background 0.15s', minHeight: 44,
+          }}
+          onMouseEnter={e => e.currentTarget.style.background = '#ecfdf5'}
+          onMouseLeave={e => e.currentTarget.style.background = '#fafbfc'}
         >
-          <MdChevronRight className="text-[17px]" />
+          <MdChevronRight style={{ fontSize: 17 }} />
           এই ভিও-তে যান
         </button>
         <button
           onClick={() => setExpanded(e => !e)}
-          className="flex items-center justify-center gap-[5px] px-4 py-[0.65rem] border-none border-l border-slate-100 border-b bg-[#fafafa] text-slate-500 text-xs font-semibold cursor-pointer transition-colors"
-          onMouseEnter={e => { if (isDate) e.currentTarget.style.background = '#f1f5f9' }}
-          onMouseLeave={e => { if (isDate) e.currentTarget.style.background = '#fafafa' }}
+          style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
+            padding: '11px 16px', border: 'none', borderLeft: '1px solid #f1f5f9',
+            background: '#fafbfc', color: SLATE, fontSize: 12, fontWeight: 600,
+            fontFamily: FONT, cursor: 'pointer', transition: 'background 0.15s', minHeight: 44,
+          }}
+          onMouseEnter={e => e.currentTarget.style.background = '#f1f5f9'}
+          onMouseLeave={e => e.currentTarget.style.background = '#fafbfc'}
         >
           {expanded
-            ? <><MdExpandLess className="text-base" />লুকান</>
-            : <><MdExpandMore className="text-base" />দেখুন</>}
+            ? <><MdExpandLess style={{ fontSize: 16 }} />লুকান</>
+            : <><MdExpandMore style={{ fontSize: 16 }} />দেখুন</>}
         </button>
       </div>
 
       {expanded && (
-        <div>
+        <div style={{ borderTop: '1px solid #f1f5f9' }}>
           {sorted.map(m => isDate
             ? <DateKistiMemberRow key={m.id} member={m} config={config} />
             : <InstallmentKistiMemberRow key={m.id} member={m} config={config} />)}
@@ -410,21 +450,61 @@ const VOKistiCard = ({ vo, members, idx, navigateToVO, config }) => {
   )
 }
 
-// ── Summary card ────────────────────────────────────────
-const SummaryCards = ({ cards, valueClass }) => (
-  <>
-    {cards.map(({ icon: CardIcon, label, value, g1, g2 }) => (
-      <div
-        key={label}
-        className="rounded-2xl p-[0.9rem] text-center"
-        style={{ background: `linear-gradient(135deg,${g1},${g2})`, boxShadow: `0 4px 16px ${g1}30` }}
-      >
-        <CardIcon className="text-white/80 text-xl mb-1" />
-        <div className={`${valueClass} font-extrabold text-white leading-none`}>{value}</div>
-        <div className="text-[11px] text-white/75 mt-1">{label}</div>
+// ── Banner summary chips ────────────────────────────────
+const SummaryChips = ({ cards, loading }) => (
+  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
+    {cards.map(({ icon: CardIcon, label, value, accent }) => (
+      <div key={label} style={{
+        flex: '1 1 92px', minWidth: 92, boxSizing: 'border-box',
+        background: 'rgba(255,255,255,0.08)',
+        border: '1px solid rgba(255,255,255,0.14)',
+        borderRadius: 14, padding: '10px 12px', textAlign: 'center',
+      }}>
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+          fontSize: 21, fontWeight: 800, color: '#fff', lineHeight: 1.15, fontFamily: FONT,
+        }}>
+          {CardIcon && <CardIcon style={{ fontSize: 17, color: accent }} />}
+          {loading ? '…' : value}
+        </div>
+        <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', fontFamily: FONT, marginTop: 2, lineHeight: 1.4 }}>
+          {label}
+        </div>
       </div>
     ))}
-  </>
+  </div>
+)
+
+// ── Search input (emerald focus) ────────────────────────
+const SearchBox = ({ value, onChange, placeholder }) => (
+  <div style={{ position: 'relative', marginBottom: 18 }}>
+    <MdSearch style={{
+      position: 'absolute', left: 15, top: '50%', transform: 'translateY(-50%)',
+      color: '#94a3b8', fontSize: 20, pointerEvents: 'none',
+    }} />
+    <input
+      type="text"
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      style={{
+        width: '100%', height: 50, boxSizing: 'border-box',
+        padding: '0 14px 0 44px', borderRadius: 14,
+        border: '1.5px solid #dbe5f0', background: '#fff',
+        fontSize: 13.5, fontFamily: FONT, color: NAVY, outline: 'none',
+        boxShadow: '0 2px 8px rgba(13,31,60,0.04)',
+        transition: 'border-color 0.15s, box-shadow 0.15s',
+      }}
+      onFocus={e => {
+        e.currentTarget.style.borderColor = EMERALD
+        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(16,185,129,0.16)'
+      }}
+      onBlur={e => {
+        e.currentTarget.style.borderColor = '#dbe5f0'
+        e.currentTarget.style.boxShadow = '0 2px 8px rgba(13,31,60,0.04)'
+      }}
+    />
+  </div>
 )
 
 // ── Main page ───────────────────────────────────────────
@@ -444,161 +524,180 @@ const KistiReportPage = ({ variant }) => {
 
   const DayIcon = config.icon
 
+  const summaryCards = isLast
+    ? [
+        { icon: MdPeople, label: 'এই মাসে শেষ (১২তম) কিস্তির মোট সদস্য', value: `${filteredMembers.length} জন`, accent: GOLD },
+        { icon: MdGroups, label: 'মোট ভিও গ্রুপ', value: byVO.length, accent: '#34d399' },
+      ]
+    : isDate
+      ? [
+          { icon: MdPeople, ...config.summaryFirst, value: members.length },
+          {
+            icon: MdWarning, label: 'মোট বকেয়া সদস্য',
+            value: members.filter(m => getDaysOverdue(m.loan_payment_date) > 0).length,
+            accent: '#fca5a5',
+          },
+          { icon: MdGroups, label: 'মোট ভিও', value: byVO.length, accent: '#34d399' },
+        ]
+      : config.summaryCards({ filteredMembers, byVO, totalInstallments })
+
   return (
-    <div className={`page-enter ${isLast ? 'pb-12' : ''}`}>
-      {/* Header */}
-      {isLast ? (
-        <div className="flex items-center justify-between mb-[1.2rem] gap-2.5 flex-wrap">
-          <div className="flex items-center gap-2.5">
+    <div className="page-enter" style={{ maxWidth: 1100, margin: '0 auto', paddingBottom: isLast ? 48 : 0 }}>
+      {/* ── Navy header banner ── */}
+      <div style={{
+        position: 'relative', overflow: 'hidden',
+        background: `linear-gradient(120deg, ${NAVY_DEEP} 0%, ${NAVY} 55%, #0a2e2a 130%)`,
+        borderRadius: 20, padding: 'clamp(16px, 4vw, 24px)',
+        marginBottom: 18, boxSizing: 'border-box',
+        boxShadow: '0 14px 34px rgba(8,20,38,0.32)',
+        animation: 'slideUp 0.4s ease-out both',
+      }}>
+        <div aria-hidden="true" style={{
+          position: 'absolute', top: -60, right: -40, width: 220, height: 220,
+          borderRadius: '50%', pointerEvents: 'none',
+          background: 'radial-gradient(circle, rgba(16,185,129,0.22), transparent 70%)',
+        }} />
+        <div aria-hidden="true" style={{
+          position: 'absolute', bottom: -70, left: '30%', width: 200, height: 200,
+          borderRadius: '50%', pointerEvents: 'none',
+          background: 'radial-gradient(circle, rgba(217,192,122,0.14), transparent 70%)',
+        }} />
+        <div aria-hidden="true" style={{
+          position: 'absolute', left: 0, right: 0, bottom: 0, height: 2,
+          background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)`,
+        }} />
+
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 13, flexWrap: 'wrap' }}>
             <button
               onClick={() => navigate('/dashboard')}
-              className="btn-ghost p-2 rounded-xl"
               title="ড্যাশবোর্ডে ফিরুন"
+              aria-label="ড্যাশবোর্ডে ফিরুন"
+              style={{
+                width: 40, height: 40, borderRadius: 12, flexShrink: 0,
+                background: 'rgba(255,255,255,0.1)',
+                border: '1px solid rgba(255,255,255,0.18)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                cursor: 'pointer', color: '#fff',
+              }}
             >
-              <MdArrowBack className="text-xl" />
+              <MdArrowBack style={{ fontSize: 20 }} />
             </button>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-extrabold text-slate-900">{config.title}</h1>
-                <span className="bg-gradient-to-br from-pink-500 to-pink-700 text-white text-[11px] font-bold px-[9px] py-0.5 rounded-full">
-                  ১২তম মাস
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5">{config.subtitle}</p>
+            <BrandEmblem size={48} variant="topbar" />
+            <div style={{ flex: '1 1 170px', minWidth: 0 }}>
+              <h1 style={{
+                fontSize: 'clamp(18px, 5vw, 22px)', fontWeight: 800, color: '#fff',
+                fontFamily: FONT, lineHeight: 1.3,
+                display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
+              }}>
+                {config.title}
+                {isLast && (
+                  <span style={{
+                    background: 'rgba(217,192,122,0.18)', border: `1px solid ${GOLD}66`,
+                    color: '#f5d08a', fontSize: 11, fontWeight: 700,
+                    padding: '2px 9px', borderRadius: 20, fontFamily: FONT,
+                  }}>
+                    ১২তম মাস
+                  </span>
+                )}
+              </h1>
+              <p style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.72)', fontFamily: FONT, marginTop: 2, lineHeight: 1.5 }}>
+                {config.subtitle}
+              </p>
             </div>
+            <button
+              id={isDate ? 'refresh-kisti-btn' : undefined}
+              onClick={fetchMembers}
+              disabled={loading}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                padding: '9px 15px', minHeight: 42, borderRadius: 12,
+                background: 'rgba(255,255,255,0.1)',
+                border: '1px solid rgba(255,255,255,0.18)',
+                color: loading ? 'rgba(255,255,255,0.55)' : '#fff',
+                fontSize: 13, fontWeight: 700, fontFamily: FONT,
+                cursor: loading ? 'default' : 'pointer', flexShrink: 0,
+              }}
+            >
+              <MdRefresh className={loading ? 'spinner' : ''} style={{ fontSize: 17, color: '#6ee7b7' }} />
+              রিফ্রেশ
+            </button>
           </div>
-          <button
-            onClick={fetchMembers}
-            disabled={loading}
-            className="btn-ghost px-[0.9rem] py-2 text-[13px]"
-          >
-            <MdRefresh className={`${loading ? 'spinner' : ''} text-base`} />
-            রিফ্রেশ
-          </button>
-        </div>
-      ) : (
-        <div className="flex items-start gap-2.5 mb-5 flex-wrap">
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="w-[38px] h-[38px] rounded-[10px] border-[1.5px] border-slate-200 bg-white flex items-center justify-center cursor-pointer shrink-0"
-          >
-            <MdArrowBack className="text-xl text-slate-600" />
-          </button>
-          <div className="flex-1">
-            <h1 className="text-[22px] font-extrabold text-slate-900">{config.title}</h1>
-            <p className="text-[13px] text-slate-500 mt-0.5">{config.subtitle}</p>
-          </div>
-          <button
-            id={isDate ? 'refresh-kisti-btn' : undefined}
-            onClick={fetchMembers}
-            disabled={loading}
-            className="btn-ghost px-[0.9rem] py-[0.6rem]"
-          >
-            <MdRefresh className={`${loading ? 'spinner' : ''} text-lg`} />
-          </button>
-        </div>
-      )}
 
-      {/* Summary */}
-      {isLast ? (
-        <div className="bg-gradient-to-br from-pink-500 to-pink-700 rounded-[18px] px-[1.4rem] py-[1.2rem] text-white mb-[1.2rem] shadow-[0_6px_24px_rgba(236,72,153,0.3)] flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <p className="text-xs font-bold opacity-90">এই মাসে শেষ (১২তম) কিস্তি বিশিষ্ট মোট সদস্য</p>
-            <div className="text-[32px] font-extrabold leading-[1.1] mt-1">
-              {loading ? '...' : `${filteredMembers.length} জন`}
-            </div>
-            <p className="text-[11px] opacity-85 mt-1">মোট {byVO.length} টি ভিও গ্রুপে ছড়িয়ে আছে</p>
-          </div>
-          <div className="w-12 h-12 rounded-[14px] bg-white/20 flex items-center justify-center">
-            <MdSchedule className="text-[26px] text-white" />
-          </div>
+          <SummaryChips cards={summaryCards} loading={loading} />
         </div>
-      ) : !loading && (
-        <div className={`grid gap-2.5 mb-5 ${isDate ? 'grid-cols-3' : 'grid-cols-[repeat(auto-fit,minmax(130px,1fr))]'}`}>
-          <SummaryCards
-            valueClass={isDate ? 'text-[26px]' : 'text-2xl'}
-            cards={isDate
-              ? [
-                  { icon: MdPeople, ...config.summaryFirst, value: members.length },
-                  {
-                    icon: MdWarning, label: 'মোট বকেয়া সদস্য',
-                    value: members.filter(m => getDaysOverdue(m.loan_payment_date) > 0).length,
-                    g1: '#dc2626', g2: '#991b1b',
-                  },
-                  { icon: MdGroups, label: 'মোট ভিও', value: byVO.length, g1: '#4f46e5', g2: '#7c3aed' },
-                ]
-              : config.summaryCards({ filteredMembers, byVO, totalInstallments })}
-          />
-        </div>
-      )}
+      </div>
 
       {/* Search (ক্রম-ভিত্তিক রিপোর্টে) */}
-      {!isDate && (isLast ? (
-        <div className="relative mb-[1.2rem]">
-          <MdSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" />
-          <input
-            type="text"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="নাম, সদস্য নং, মোবাইল বা ভিও নং দিয়ে খুঁজুন..."
-            className="input-field pl-10"
-          />
-        </div>
-      ) : (
-        <div className="mb-5">
-          <div className="relative">
-            <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg" />
-            <input
-              type="text"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="সদস্যের নাম, নম্বর বা ভিও দিয়ে খুঁজুন..."
-              className="w-full py-2.5 pr-3.5 pl-[38px] rounded-[14px] border-[1.5px] border-slate-200 text-[13.5px] outline-none bg-white shadow-[0_2px_8px_rgba(0,0,0,0.03)]"
-            />
-          </div>
-        </div>
-      ))}
+      {!isDate && (
+        <SearchBox
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder={isLast
+            ? 'নাম, সদস্য নং, মোবাইল বা ভিও নং দিয়ে খুঁজুন...'
+            : 'সদস্যের নাম, নম্বর বা ভিও দিয়ে খুঁজুন...'}
+        />
+      )}
 
       {/* Content */}
       {loading ? (
         isLast ? (
-          <div className="text-center px-4 py-12">
-            <div className="spinner w-9 h-9 mx-auto mb-4 border-pink-500 border-t-transparent" />
-            <p className="text-slate-500">শেষ কিস্তির তথ্য লোড হচ্ছে...</p>
+          <div style={{
+            background: '#fff', border: `1px solid ${BORDER}`, borderRadius: 18,
+            padding: '48px 16px', textAlign: 'center',
+            boxShadow: '0 2px 12px rgba(13,31,60,0.05)',
+          }}>
+            <div className="spinner" style={{
+              width: 36, height: 36, margin: '0 auto 16px', borderRadius: '50%',
+              border: '3px solid #d1fae5', borderTopColor: EMERALD,
+            }} />
+            <p style={{ color: SLATE, fontSize: 13.5, fontFamily: FONT }}>শেষ কিস্তির তথ্য লোড হচ্ছে...</p>
           </div>
         ) : (
-          <div className={`grid ${isDate ? 'gap-[14px]' : 'gap-3'}`}>
+          <div style={{ display: 'grid', gap: isDate ? 14 : 12 }}>
             {[...Array(3)].map((_, i) => (
-              <div key={i} className={`skeleton ${isDate ? 'h-[100px]' : 'h-20 rounded-2xl'}`} />
+              <div key={i} className="skeleton" style={{ height: isDate ? 100 : 80, borderRadius: 18 }} />
             ))}
           </div>
         )
       ) : isDate ? (
         <>
           {members.length === 0 && (
-            <div className="flex flex-col items-center justify-center px-4 py-20 text-center">
-              <div
-                className="w-20 h-20 rounded-full flex items-center justify-center mb-4"
-                style={{ background: config.emptyGradient, border: `2px solid ${config.emptyBorder}` }}
-              >
-                <DayIcon className="text-[38px]" style={{ color: config.emptyIconColor }} />
+            <div style={{
+              background: '#fff', border: `1px solid ${BORDER}`, borderRadius: 20,
+              padding: '56px 20px', textAlign: 'center',
+              boxShadow: '0 2px 12px rgba(13,31,60,0.05)',
+              animation: 'slideUp 0.4s ease-out both',
+            }}>
+              <div style={{
+                width: 76, height: 76, borderRadius: '50%', margin: '0 auto 16px',
+                background: config.accentBg, border: `2px solid ${config.accentBorder}`,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}>
+                <DayIcon style={{ fontSize: 36, color: config.accent }} />
               </div>
-              <h3 className="text-xl font-extrabold mb-2" style={{ color: config.emptyTitleColor }}>
+              <h3 style={{ fontSize: 18, fontWeight: 800, color: NAVY, fontFamily: FONT, marginBottom: 6 }}>
                 {config.emptyTitle}
               </h3>
-              <p className="text-sm text-slate-500">{config.emptyText}</p>
+              <p style={{ fontSize: 13.5, color: SLATE, fontFamily: FONT }}>{config.emptyText}</p>
             </div>
           )}
           {byVO.length > 0 && (
             <>
-              <div className="flex items-center gap-2 mb-2.5">
-                <MdGroups className="text-lg" style={{ color: config.sectionColor }} />
-                <p className="text-xs font-bold text-slate-600 uppercase tracking-[0.7px]">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 12 }}>
+                <div style={{
+                  width: 32, height: 32, borderRadius: 10, flexShrink: 0,
+                  background: `linear-gradient(135deg, ${NAVY}, #123a6e)`,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <MdGroups style={{ color: '#6ee7b7', fontSize: 17 }} />
+                </div>
+                <p style={{ fontSize: 14, fontWeight: 800, color: NAVY, fontFamily: FONT }}>
                   {config.sectionLabel}
                 </p>
-                <div className="flex-1 h-px bg-slate-200" />
+                <div style={{ flex: 1, height: 1, background: `linear-gradient(90deg, ${GOLD}88, ${BORDER})` }} />
               </div>
-              <div className="grid gap-[14px]">
+              <div style={{ display: 'grid', gap: 14 }}>
                 {byVO.map(({ voNum, members: mems, vo }, idx) => (
                   <VOKistiCard
                     key={voNum}
@@ -614,23 +713,34 @@ const KistiReportPage = ({ variant }) => {
           )}
         </>
       ) : byVO.length === 0 ? (
-        isLast ? (
-          <div className="bg-white rounded-[18px] px-6 py-12 text-center border border-[#e8edf3]">
-            <MdCheckCircle className="text-5xl text-pink-500 mb-3" />
-            <h3 className="text-base font-bold text-slate-900">
-              {search ? 'কোনো সদস্য খুঁজে পাওয়া যায়নি' : 'এই মাসে কোনো শেষ কিস্তি নেই'}
-            </h3>
-            <p className="text-xs text-slate-400 mt-1">
-              {search ? 'অন্য সার্চ টার্ম চেষ্টা করুন' : 'চলতি মাসে ঋণ নেওয়ার ১২তম মাস শেষ হওয়া কোনো বকেয়া কিস্তি নেই'}
-            </p>
+        <div style={{
+          background: '#fff', border: `1px solid ${BORDER}`, borderRadius: 20,
+          padding: '52px 24px', textAlign: 'center',
+          boxShadow: '0 2px 12px rgba(13,31,60,0.05)',
+          animation: 'slideUp 0.4s ease-out both',
+        }}>
+          <div style={{
+            width: 70, height: 70, borderRadius: '50%', margin: '0 auto 15px',
+            background: config.accentBg, border: `2px solid ${config.accentBorder}`,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            <MdCheckCircle style={{ fontSize: 34, color: config.accent }} />
           </div>
-        ) : (
-          <div className="text-center px-4 py-16 bg-white rounded-[20px] border border-slate-200">
-            <p className="text-[15px] font-bold text-slate-500">{config.emptyText}</p>
-          </div>
-        )
+          {isLast ? (
+            <>
+              <h3 style={{ fontSize: 16, fontWeight: 800, color: NAVY, fontFamily: FONT }}>
+                {search ? 'কোনো সদস্য খুঁজে পাওয়া যায়নি' : 'এই মাসে কোনো শেষ কিস্তি নেই'}
+              </h3>
+              <p style={{ fontSize: 12.5, color: '#94a3b8', fontFamily: FONT, marginTop: 5, lineHeight: 1.55 }}>
+                {search ? 'অন্য সার্চ টার্ম চেষ্টা করুন' : 'চলতি মাসে ঋণ নেওয়ার ১২তম মাস শেষ হওয়া কোনো বকেয়া কিস্তি নেই'}
+              </p>
+            </>
+          ) : (
+            <p style={{ fontSize: 15, fontWeight: 700, color: SLATE, fontFamily: FONT }}>{config.emptyText}</p>
+          )}
+        </div>
       ) : (
-        <div className={`flex flex-col ${isLast ? 'gap-3' : 'gap-3.5'}`}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: isLast ? 12 : 14 }}>
           {byVO.map(({ voNum, members: mems, vo }, idx) => (
             <VOKistiCard
               key={voNum}

@@ -5,7 +5,21 @@ import { useVOGroups } from '../hooks/useVOGroups'
 import MemberCard from '../components/MemberCard'
 import MemberFormModal from '../components/MemberFormModal'
 import DeleteConfirmModal from '../components/DeleteConfirmModal'
-import { MdPersonAdd, MdSearch, MdPeople, MdRefresh, MdClose, MdFilterList, MdTune } from 'react-icons/md'
+import BrandEmblem from '../components/BrandEmblem'
+import { MdPersonAdd, MdSearch, MdPeople, MdRefresh, MdClose, MdTune } from 'react-icons/md'
+
+/**
+ * All members — professional navy/emerald redesign matching
+ * Dashboard/Settings. Visual layer only: queries, search/filter,
+ * 60-at-a-time pagination and add/edit/delete flows are unchanged.
+ * All padding/margin is inline style (global unlayered reset in
+ * index.css kills Tailwind spacing utilities).
+ */
+
+const FONT = "'Hind Siliguri', sans-serif"
+const NAVY = '#0d1f3c'
+const EMERALD = '#059669'
+const GOLD = '#d9c07a'
 
 const AllMembersPage = () => {
   const { members, loading, addMember, updateMember, deleteMember, quickUpdateField, markAsPaid, fetchMembers } = useMembers()
@@ -56,6 +70,14 @@ const AllMembersPage = () => {
   const hasFilters = searchQuery || filterVO || filterDue || filterCalled
 
   const activeFilterCount = [filterVO, filterDue, filterCalled].filter(Boolean).length
+  const filtersActive = showFilters || activeFilterCount > 0
+
+  const inputStyle = {
+    width: '100%', height: 50, boxSizing: 'border-box',
+    background: '#f8fafc', border: '1.5px solid #dbe5f0', borderRadius: 13,
+    padding: '0 14px', fontSize: 14, color: '#1e293b', fontFamily: FONT,
+    outline: 'none', transition: 'border-color 0.2s, box-shadow 0.2s, background 0.2s',
+  }
 
   return (
     <>
@@ -67,46 +89,98 @@ const AllMembersPage = () => {
         }
         @media (min-width: 600px) { .members-grid { grid-template-columns: 1fr 1fr; } }
         @media (min-width: 1100px) { .members-grid { grid-template-columns: 1fr 1fr 1fr; } }
+        .am-input:focus {
+          border-color: #10b981 !important;
+          background: #fff !important;
+          box-shadow: 0 0 0 3px rgba(16,185,129,0.16);
+        }
+        .am-input::placeholder { color: #94a3b8; }
+        .am-btn:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
+        .am-btn:active:not(:disabled) { transform: scale(0.98); }
+        @keyframes amFadeUp {
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .am-rise { animation: amFadeUp 0.45s cubic-bezier(0.22,1,0.36,1) both; }
+        @media (prefers-reduced-motion: reduce) { .am-rise { animation: none; } }
       `}</style>
 
-      <div className="page-enter" style={{ maxWidth: 1200 }}>
+      <div className="page-enter" style={{ maxWidth: 1200, margin: '0 auto', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
 
-        {/* ── Header ── */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: '1.25rem', flexWrap: 'wrap' }}>
-          <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', fontFamily: "'Hind Siliguri', sans-serif", lineHeight: 1.2 }}>সকল সদস্য</h1>
-            <p style={{ fontSize: 13, color: '#64748b', fontFamily: "'Hind Siliguri', sans-serif", marginTop: 3 }}>
-              মোট <strong style={{ color: '#4f46e5' }}>{filteredMembers.length}</strong> জন সদস্য
-            </p>
-          </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button
-              id="refresh-members-btn"
-              type="button"
-              aria-label="সদস্য তালিকা রিফ্রেশ করুন"
-              onClick={fetchMembers}
-              className="btn-ghost"
-              style={{ padding: '0.6rem 0.9rem' }}
-            >
-              <MdRefresh className={loading ? 'spinner' : ''} style={{ fontSize: 18 }} />
-            </button>
-            <button
-              id="add-member-btn"
-              onClick={() => setShowAddModal(true)}
-              className="btn-primary"
-            >
-              <MdPersonAdd style={{ fontSize: 18 }} />
-              নতুন সদস্য
-            </button>
+        {/* ── Header banner ── */}
+        <div className="am-rise" style={{
+          position: 'relative', overflow: 'hidden',
+          background: 'linear-gradient(120deg,#0a1628 0%,#0d1f3c 55%,#0a2e2a 130%)',
+          borderRadius: 20, padding: 'clamp(14px, 4vw, 22px)',
+          marginBottom: 14,
+          boxShadow: '0 14px 34px rgba(10,22,40,0.30)',
+          boxSizing: 'border-box', minWidth: 0,
+        }}>
+          <div aria-hidden="true" style={{ position: 'absolute', top: -70, right: -50, width: 210, height: 210, borderRadius: '50%', background: 'radial-gradient(circle, rgba(16,185,129,0.22), transparent 70%)', pointerEvents: 'none' }} />
+          <div aria-hidden="true" style={{ position: 'absolute', bottom: -80, left: '32%', width: 190, height: 190, borderRadius: '50%', background: 'radial-gradient(circle, rgba(217,192,122,0.13), transparent 70%)', pointerEvents: 'none' }} />
+          <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, background: `linear-gradient(90deg, transparent, ${GOLD}, rgba(52,211,153,0.55), transparent)` }} />
+
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 13, minWidth: 0, flex: '1 1 200px' }}>
+              <BrandEmblem size={52} variant="topbar" />
+              <div style={{ minWidth: 0 }}>
+                <h1 style={{ fontSize: 'clamp(20px, 5vw, 24px)', fontWeight: 800, color: '#f8fafc', fontFamily: FONT, lineHeight: 1.25 }}>সকল সদস্য</h1>
+                <p style={{ fontSize: 13, color: 'rgba(203,225,219,0.88)', fontFamily: FONT, marginTop: 3, lineHeight: 1.5 }}>
+                  মোট <strong style={{ color: '#6ee7b7', fontWeight: 800 }}>{filteredMembers.length}</strong> জন সদস্য
+                  {hasFilters ? ' (ফিল্টার অনুযায়ী)' : ''}
+                </p>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 9, flexWrap: 'wrap', alignItems: 'center' }}>
+              <button
+                id="refresh-members-btn"
+                type="button"
+                aria-label="সদস্য তালিকা রিফ্রেশ করুন"
+                onClick={fetchMembers}
+                className="am-btn"
+                style={{
+                  width: 48, height: 48, boxSizing: 'border-box', padding: 0,
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                  background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.18)',
+                  borderRadius: 13, color: '#e2e8f0', cursor: 'pointer',
+                  transition: 'background 0.2s, transform 0.15s', WebkitTapHighlightColor: 'transparent',
+                }}
+              >
+                <MdRefresh className={loading ? 'spinner' : ''} style={{ fontSize: 20, color: '#6ee7b7' }} />
+              </button>
+              <button
+                id="add-member-btn"
+                type="button"
+                onClick={() => setShowAddModal(true)}
+                className="am-btn"
+                style={{
+                  height: 48, boxSizing: 'border-box', padding: '0 18px',
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7,
+                  background: 'linear-gradient(135deg,#10b981,#059669)', border: 'none',
+                  borderRadius: 13, color: '#fff', cursor: 'pointer',
+                  fontSize: 14.5, fontWeight: 700, fontFamily: FONT, whiteSpace: 'nowrap',
+                  boxShadow: '0 8px 20px rgba(5,150,105,0.38)',
+                  transition: 'transform 0.15s, box-shadow 0.2s', WebkitTapHighlightColor: 'transparent',
+                }}
+              >
+                <MdPersonAdd style={{ fontSize: 19 }} />
+                নতুন সদস্য
+              </button>
+            </div>
           </div>
         </div>
 
         {/* ── Search + Filter bar ── */}
-        <div className="surface" style={{ padding: '0.85rem', marginBottom: '1.1rem' }}>
+        <div className="am-rise" style={{
+          background: '#fff', borderRadius: 18, border: '1px solid #e6edf5',
+          boxShadow: '0 2px 12px rgba(13,31,60,0.06)',
+          padding: 'clamp(10px, 3vw, 14px)', marginBottom: 14,
+          boxSizing: 'border-box', minWidth: 0, animationDelay: '0.06s',
+        }}>
           {/* Search row */}
-          <div style={{ display: 'flex', gap: 8 }}>
-            <div style={{ flex: 1, position: 'relative' }}>
-              <MdSearch style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', fontSize: 18 }} />
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <div style={{ flex: '1 1 200px', minWidth: 0, position: 'relative' }}>
+              <MdSearch style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: EMERALD, fontSize: 20, pointerEvents: 'none' }} />
               <input
                 id="search-members"
                 type="search"
@@ -114,29 +188,31 @@ const AllMembersPage = () => {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="নাম বা মোবাইল নম্বর খুঁজুন..."
-                className="field-input"
-                style={{ paddingLeft: 36, fontFamily: "'Hind Siliguri', sans-serif" }}
+                className="am-input"
+                style={{ ...inputStyle, paddingLeft: 42 }}
               />
             </div>
             <button
               type="button"
               aria-expanded={showFilters}
               onClick={() => setShowFilters(f => !f)}
+              className="am-btn"
               style={{
-                display: 'flex', alignItems: 'center', gap: 5,
-                padding: '0.65rem 0.9rem', borderRadius: 12,
-                border: `1.5px solid ${showFilters || activeFilterCount > 0 ? '#6366f1' : '#e2e8f0'}`,
-                background: showFilters || activeFilterCount > 0 ? '#eef2ff' : '#f8fafc',
-                color: showFilters || activeFilterCount > 0 ? '#4338ca' : '#64748b',
-                cursor: 'pointer', fontWeight: 600, fontSize: 13,
-                fontFamily: "'Hind Siliguri', sans-serif",
-                transition: 'all 0.2s', whiteSpace: 'nowrap',
+                height: 50, boxSizing: 'border-box', padding: '0 15px',
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                borderRadius: 13,
+                border: `1.5px solid ${filtersActive ? '#a7f3d0' : '#dbe5f0'}`,
+                background: filtersActive ? '#ecfdf5' : '#f8fafc',
+                color: filtersActive ? '#047857' : '#475569',
+                cursor: 'pointer', fontWeight: 700, fontSize: 13.5, fontFamily: FONT,
+                transition: 'background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s',
+                whiteSpace: 'nowrap', WebkitTapHighlightColor: 'transparent',
               }}
             >
-              <MdTune style={{ fontSize: 16 }} />
+              <MdTune style={{ fontSize: 18 }} />
               ফিল্টার
               {activeFilterCount > 0 && (
-                <span style={{ background: '#4f46e5', color: '#fff', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700 }}>
+                <span style={{ background: EMERALD, color: '#fff', borderRadius: '50%', width: 19, height: 19, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, lineHeight: 1 }}>
                   {activeFilterCount}
                 </span>
               )}
@@ -144,23 +220,26 @@ const AllMembersPage = () => {
             {hasFilters && (
               <button
                 id="clear-filters-btn"
+                type="button"
                 onClick={clearFilters}
+                className="am-btn"
                 style={{
-                  padding: '0.65rem 0.9rem', borderRadius: 12,
-                  border: '1px solid #fca5a5', background: '#fef2f2', color: '#dc2626',
-                  cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4,
-                  fontSize: 12, fontWeight: 600, fontFamily: "'Hind Siliguri', sans-serif",
-                  whiteSpace: 'nowrap',
+                  height: 50, boxSizing: 'border-box', padding: '0 14px', borderRadius: 13,
+                  border: '1.5px solid #fecaca', background: '#fff', color: '#b91c1c',
+                  cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4,
+                  fontSize: 13, fontWeight: 700, fontFamily: FONT,
+                  whiteSpace: 'nowrap', transition: 'background 0.2s, transform 0.15s',
+                  WebkitTapHighlightColor: 'transparent',
                 }}
               >
-                <MdClose style={{ fontSize: 14 }} />ক্লিয়ার
+                <MdClose style={{ fontSize: 16 }} />ক্লিয়ার
               </button>
             )}
           </div>
 
           {/* Filter dropdowns */}
           {showFilters && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, marginTop: 10, paddingTop: 10, borderTop: '1px solid #f1f5f9' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 9, marginTop: 11, paddingTop: 11, borderTop: '1px solid #eef2f7' }}>
               {[
                 {
                   id: 'filter-vo', val: filterVO, onChange: v => setFilterVO(v),
@@ -179,8 +258,15 @@ const AllMembersPage = () => {
                   key={id} id={id} aria-label={options[0].l}
                   value={val}
                   onChange={e => onChange(e.target.value)}
-                  className="field-input"
-                  style={{ fontFamily: "'Hind Siliguri', sans-serif", fontSize: 13 }}
+                  className="am-input"
+                  style={{
+                    ...inputStyle, height: 48, fontSize: 13.5,
+                    fontWeight: val ? 700 : 500,
+                    color: val ? NAVY : '#475569',
+                    borderColor: val ? '#a7f3d0' : '#dbe5f0',
+                    background: val ? '#f0fdf9' : '#f8fafc',
+                    cursor: 'pointer',
+                  }}
                 >
                   {options.map(o => <option key={o.v} value={o.v}>{o.l}</option>)}
                 </select>
@@ -193,26 +279,48 @@ const AllMembersPage = () => {
         {loading && (
           <div className="members-grid">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="skeleton" style={{ height: 200 }} />
+              <div key={i} className="skeleton" style={{ height: 190, borderRadius: 16 }} />
             ))}
           </div>
         )}
 
         {/* ── Empty state ── */}
         {!loading && filteredMembers.length === 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '4rem 1rem', textAlign: 'center' }}>
-            <div style={{ width: 72, height: 72, borderRadius: 20, background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-              <MdPeople style={{ fontSize: 36, color: '#94a3b8' }} />
+          <div className="am-rise" style={{
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+            padding: 'clamp(36px, 8vw, 56px) 18px', textAlign: 'center',
+            background: '#fff', border: '1px dashed #cbd8e6', borderRadius: 18,
+            boxSizing: 'border-box',
+          }}>
+            <div style={{
+              width: 70, height: 70, borderRadius: 20, marginBottom: 15,
+              background: 'linear-gradient(135deg,#0d1f3c,#123a3a)',
+              border: '1px solid rgba(217,192,122,0.45)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              boxShadow: '0 10px 24px rgba(13,31,60,0.25)',
+            }}>
+              <MdPeople style={{ fontSize: 34, color: '#6ee7b7' }} />
             </div>
-            <h3 style={{ fontSize: 18, fontWeight: 700, color: '#334155', fontFamily: "'Hind Siliguri', sans-serif", marginBottom: 8 }}>
+            <h3 style={{ fontSize: 17.5, fontWeight: 800, color: NAVY, fontFamily: FONT, marginBottom: 7, lineHeight: 1.35 }}>
               কোনো সদস্য পাওয়া যায়নি
             </h3>
-            <p style={{ fontSize: 13, color: '#64748b', fontFamily: "'Hind Siliguri', sans-serif", marginBottom: 20 }}>
+            <p style={{ fontSize: 13.5, color: '#64748b', fontFamily: FONT, marginBottom: 20, lineHeight: 1.6 }}>
               {hasFilters ? 'ফিল্টার পরিবর্তন করুন বা নতুন সদস্য যোগ করুন' : 'এখনো কোনো সদস্য যোগ করা হয়নি'}
             </p>
             {!hasFilters && (
-              <button onClick={() => setShowAddModal(true)} className="btn-primary">
-                <MdPersonAdd style={{ fontSize: 18 }} />
+              <button
+                type="button"
+                onClick={() => setShowAddModal(true)}
+                className="am-btn"
+                style={{
+                  minHeight: 50, boxSizing: 'border-box', padding: '0 20px',
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7,
+                  background: 'linear-gradient(135deg,#10b981,#059669)', border: 'none', borderRadius: 13,
+                  color: '#fff', cursor: 'pointer', fontSize: 14.5, fontWeight: 700, fontFamily: FONT,
+                  boxShadow: '0 8px 20px rgba(5,150,105,0.32)', WebkitTapHighlightColor: 'transparent',
+                }}
+              >
+                <MdPersonAdd style={{ fontSize: 19 }} />
                 প্রথম সদস্য যোগ করুন
               </button>
             )}
@@ -242,9 +350,17 @@ const AllMembersPage = () => {
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: 18 }}>
             <button
               type="button"
-              className="btn-ghost"
+              className="am-btn"
               onClick={showMore}
-              style={{ padding: '0.7rem 1.2rem' }}
+              style={{
+                minHeight: 50, boxSizing: 'border-box', padding: '0 24px',
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                background: '#fff', border: '1.5px solid #a7f3d0', borderRadius: 13,
+                color: '#047857', cursor: 'pointer',
+                fontSize: 14, fontWeight: 700, fontFamily: FONT,
+                boxShadow: '0 2px 10px rgba(13,31,60,0.06)',
+                transition: 'background 0.2s, transform 0.15s', WebkitTapHighlightColor: 'transparent',
+              }}
             >
               আরো দেখান ({Math.min(visibleCount, filteredMembers.length)} / {filteredMembers.length})
             </button>

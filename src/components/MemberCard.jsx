@@ -1,14 +1,26 @@
 import React, { useState, useRef, useEffect } from 'react'
 import {
   MdCheckCircle, MdCancel, MdPhone, MdPhoneDisabled,
-  MdEdit, MdDelete, MdCalendarToday, MdLocationOn,
-  MdWarning, MdAccessTime, MdMoreVert, MdCurrencyExchange,
-  MdEventAvailable, MdSchedule, MdNotes, MdVerified,
+  MdEdit, MdDelete, MdLocationOn,
+  MdWarning, MdMoreVert, MdCurrencyExchange,
+  MdSchedule, MdNotes, MdVerified,
 } from 'react-icons/md'
 import { RiWhatsappFill } from 'react-icons/ri'
 import { useAuthStore, canEditRow, canDeleteRow } from '../store/authStore'
 import { todayDhaka } from '../lib/date'
 import { formatAddress, formatDate, formatMoney, getDaysOverdue } from '../lib/memberFormat'
+
+/**
+ * Member card — professional navy/emerald redesign. Visual layer only:
+ * ownership gating (canEditRow/canDeleteRow), toggles with confirm
+ * popovers, mark-paid, phone/WhatsApp/IMO links and every displayed
+ * field are unchanged. All padding/margin is inline style (global
+ * unlayered reset in index.css kills Tailwind spacing utilities).
+ */
+
+const FONT = "'Hind Siliguri', sans-serif"
+const NAVY = '#0d1f3c'
+const EMERALD = '#059669'
 
 const intlPhone = (phone) => {
   if (!phone) return ''
@@ -23,25 +35,44 @@ const intlPhone = (phone) => {
 // ─────────────────────────────────────────
 const ConfirmPopover = ({ message, onConfirm, onCancel }) => (
   <div style={{
-    position: 'absolute', bottom: '115%', left: '50%', transform: 'translateX(-50%)',
-    zIndex: 200, background: '#0f172a', color: '#fff',
-    borderRadius: 10, padding: '6px 10px',
-    boxShadow: '0 6px 20px rgba(0,0,0,0.25)',
-    minWidth: 180, animation: 'scaleUp 0.15s ease-out',
-    whiteSpace: 'nowrap',
+    position: 'absolute', bottom: 'calc(100% + 8px)', left: '50%', transform: 'translateX(-50%)',
+    zIndex: 200, background: 'linear-gradient(150deg,#0a1628,#0d1f3c)', color: '#fff',
+    border: '1px solid rgba(217,192,122,0.35)',
+    borderRadius: 13, padding: '10px 11px',
+    boxShadow: '0 14px 32px rgba(10,22,40,0.38)',
+    minWidth: 196, maxWidth: '78vw', boxSizing: 'border-box',
+    animation: 'scaleUp 0.15s ease-out',
   }}>
-    <div style={{ position: 'absolute', bottom: -4, left: '50%', transform: 'translateX(-50%)', width: 8, height: 8, background: '#0f172a', borderRadius: 1, rotate: '45deg' }} />
-    <p style={{ fontSize: 10.5, fontFamily: "'Hind Siliguri', sans-serif", marginBottom: 5, textAlign: 'center', color: '#e2e8f0' }}>{message}</p>
-    <div style={{ display: 'flex', gap: 4 }}>
-      <button onClick={onCancel} style={{ flex: 1, padding: '3px 0', borderRadius: 4, border: '1px solid #475569', background: 'transparent', color: '#94a3b8', cursor: 'pointer', fontSize: 10, fontFamily: "'Hind Siliguri', sans-serif" }}>না</button>
-      <button onClick={onConfirm} style={{ flex: 1, padding: '3px 0', borderRadius: 4, border: 'none', background: '#4f46e5', color: '#fff', cursor: 'pointer', fontSize: 10, fontWeight: 700, fontFamily: "'Hind Siliguri', sans-serif" }}>হ্যাঁ</button>
+    <div style={{ position: 'absolute', bottom: -5, left: '50%', transform: 'translateX(-50%) rotate(45deg)', width: 9, height: 9, background: '#0d1f3c', borderRight: '1px solid rgba(217,192,122,0.35)', borderBottom: '1px solid rgba(217,192,122,0.35)' }} />
+    <p style={{ fontSize: 12, fontFamily: FONT, marginBottom: 8, textAlign: 'center', color: '#e2e8f0', lineHeight: 1.5 }}>{message}</p>
+    <div style={{ display: 'flex', gap: 6 }}>
+      <button type="button" onClick={onCancel} style={{ flex: 1, minHeight: 36, padding: '6px 0', borderRadius: 9, border: '1px solid rgba(255,255,255,0.28)', background: 'rgba(255,255,255,0.06)', color: '#cbd5e1', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, fontFamily: FONT }}>না</button>
+      <button type="button" onClick={onConfirm} style={{ flex: 1, minHeight: 36, padding: '6px 0', borderRadius: 9, border: 'none', background: 'linear-gradient(135deg,#10b981,#059669)', color: '#fff', cursor: 'pointer', fontSize: 12.5, fontWeight: 700, fontFamily: FONT, boxShadow: '0 5px 14px rgba(5,150,105,0.4)' }}>হ্যাঁ</button>
     </div>
   </div>
 )
 
 // ─────────────────────────────────────────
-// Toggle Button (Ultra-compact)
+// Toggle Button (compact chip)
 // ─────────────────────────────────────────
+const chipStyle = (on, onColor) => {
+  const tones = {
+    red: { background: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca' },
+    green: { background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0' },
+    blue: { background: '#e0f2fe', color: '#0369a1', border: '1px solid #bae6fd' },
+  }
+  return {
+    display: 'inline-flex', alignItems: 'center', gap: 4,
+    minHeight: 32, boxSizing: 'border-box',
+    padding: '5px 10px', borderRadius: 999,
+    cursor: 'pointer', fontSize: 11.5, fontFamily: FONT,
+    fontWeight: 700, lineHeight: 1.35, whiteSpace: 'nowrap',
+    transition: 'background 0.15s, border-color 0.15s, transform 0.12s',
+    WebkitTapHighlightColor: 'transparent',
+    ...(on ? (tones[onColor] || tones.blue) : { background: '#f8fafc', color: '#64748b', border: '1px solid #e2e8f0' }),
+  }
+}
+
 const ToggleWithConfirm = ({ id, on, onColor, onClick, icon: Icon, label, confirmMsg }) => {
   const [pending, setPending] = useState(false)
   const ref = useRef()
@@ -57,23 +88,12 @@ const ToggleWithConfirm = ({ id, on, onColor, onClick, icon: Icon, label, confir
     <div ref={ref} style={{ position: 'relative', display: 'inline-flex' }}>
       <button
         id={id}
+        type="button"
+        aria-pressed={!!on}
         onClick={() => setPending(true)}
-        style={{
-          display: 'flex', alignItems: 'center', gap: 3,
-          padding: '3px 7px', borderRadius: 12, border: 'none',
-          cursor: 'pointer', fontSize: 10, fontFamily: "'Hind Siliguri', sans-serif",
-          fontWeight: 600, transition: 'all 0.15s',
-          ...(on
-            ? onColor === 'red'
-              ? { background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5' }
-              : onColor === 'green'
-                ? { background: '#dcfce7', color: '#166534', border: '1px solid #86efac' }
-                : { background: '#dbeafe', color: '#1e3a8a', border: '1px solid #93c5fd' }
-            : { background: '#f1f5f9', color: '#64748b', border: '1px solid #e2e8f0' }
-          ),
-        }}
+        style={chipStyle(on, onColor)}
       >
-        <Icon style={{ fontSize: 11 }} />{label}
+        <Icon style={{ fontSize: 13, flexShrink: 0 }} />{label}
       </button>
       {pending && (
         <ConfirmPopover
@@ -98,24 +118,29 @@ const ActionWithConfirm = ({ onClick, icon: Icon, label, confirmMsg, colorTheme 
   }, [pending])
 
   const colors = {
-    green: { bg: '#dcfce7', text: '#166534', border: '#86efac' },
-    blue: { bg: '#dbeafe', text: '#1e3a8a', border: '#93c5fd' },
-    gray: { bg: '#f1f5f9', text: '#334155', border: '#cbd5e1' }
+    green: { bg: '#ecfdf5', text: '#047857', border: '#a7f3d0' },
+    blue: { bg: '#e0f2fe', text: '#0369a1', border: '#bae6fd' },
+    gray: { bg: '#0d1f3c', text: '#fff', border: '#0d1f3c' }
   }[colorTheme]
 
   return (
     <div ref={ref} style={{ position: 'relative', display: 'inline-flex' }}>
       <button
+        type="button"
         onClick={() => setPending(true)}
         style={{
-          display: 'flex', alignItems: 'center', gap: 3,
-          padding: '3px 7px', borderRadius: 12, border: `1px solid ${colors.border}`,
+          display: 'inline-flex', alignItems: 'center', gap: 4,
+          minHeight: 32, boxSizing: 'border-box',
+          padding: '5px 11px', borderRadius: 999, border: `1px solid ${colors.border}`,
           background: colors.bg, color: colors.text,
-          cursor: 'pointer', fontSize: 10, fontFamily: "'Hind Siliguri', sans-serif",
-          fontWeight: 600, transition: 'all 0.15s',
+          cursor: 'pointer', fontSize: 11.5, fontFamily: FONT,
+          fontWeight: 700, lineHeight: 1.35, whiteSpace: 'nowrap',
+          boxShadow: colorTheme === 'gray' ? '0 5px 14px rgba(13,31,60,0.28)' : 'none',
+          transition: 'background 0.15s, transform 0.12s',
+          WebkitTapHighlightColor: 'transparent',
         }}
       >
-        <Icon style={{ fontSize: 11 }} />{label}
+        <Icon style={{ fontSize: 13, flexShrink: 0 }} />{label}
       </button>
       {pending && (
         <ConfirmPopover
@@ -141,45 +166,54 @@ const ThreeDotMenu = ({ onEdit, onDelete, allowEdit, allowDelete }) => {
     return () => document.removeEventListener('mousedown', h)
   }, [])
 
+  const itemStyle = (color) => ({
+    width: '100%', boxSizing: 'border-box',
+    display: 'flex', alignItems: 'center', gap: 7,
+    padding: '10px 13px', border: 'none', background: 'none',
+    color, fontSize: 13, fontWeight: 600, fontFamily: FONT,
+    cursor: 'pointer', textAlign: 'left', lineHeight: 1.4,
+  })
+
   return (
-    <div ref={ref} style={{ position: 'relative' }}>
+    <div ref={ref} style={{ position: 'relative', flexShrink: 0 }}>
       <button
         type="button"
         aria-label="সদস্যের অপশন"
         aria-expanded={open}
         onClick={e => { e.stopPropagation(); setOpen(o => !o) }}
         style={{
-          width: 24, height: 24, borderRadius: 6,
-          border: '1px solid #e2e8f0',
-          background: open ? '#f1f5f9' : '#fff',
-          color: '#64748b', cursor: 'pointer',
+          width: 32, height: 32, boxSizing: 'border-box', padding: 0, borderRadius: 10,
+          border: `1px solid ${open ? '#a7f3d0' : '#e2e8f0'}`,
+          background: open ? '#ecfdf5' : '#fff',
+          color: open ? EMERALD : '#64748b', cursor: 'pointer',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          flexShrink: 0,
+          transition: 'background 0.15s, border-color 0.15s',
+          WebkitTapHighlightColor: 'transparent',
         }}
       >
-        <MdMoreVert style={{ fontSize: 15 }} />
+        <MdMoreVert style={{ fontSize: 17 }} />
       </button>
       {open && (
         <div style={{
-          position: 'absolute', top: 28, right: 0, zIndex: 300,
-          background: '#fff', borderRadius: 8,
-          boxShadow: '0 6px 20px rgba(15,23,42,0.15)',
-          border: '1px solid #e2e8f0', overflow: 'hidden', minWidth: 110,
+          position: 'absolute', top: 38, right: 0, zIndex: 300,
+          background: '#fff', borderRadius: 13,
+          boxShadow: '0 16px 36px rgba(10,22,40,0.20)',
+          border: '1px solid #e6edf5', overflow: 'hidden', minWidth: 142,
           animation: 'scaleUp 0.15s ease-out',
         }}>
           {allowEdit && (
-            <button onClick={() => { setOpen(false); onEdit() }} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 5, padding: '6px 10px', border: 'none', background: 'none', color: '#4338ca', fontSize: 11, fontWeight: 600, fontFamily: "'Hind Siliguri', sans-serif", cursor: 'pointer' }}
-              onMouseEnter={e => e.currentTarget.style.background = '#eef2ff'}
+            <button type="button" onClick={() => { setOpen(false); onEdit() }} style={itemStyle(NAVY)}
+              onMouseEnter={e => e.currentTarget.style.background = '#f0fdf9'}
               onMouseLeave={e => e.currentTarget.style.background = 'none'}>
-              <MdEdit style={{ fontSize: 13 }} />সম্পাদনা
+              <MdEdit style={{ fontSize: 15, color: EMERALD }} />সম্পাদনা
             </button>
           )}
-          {allowEdit && allowDelete && <div style={{ height: 1, background: '#f1f5f9' }} />}
+          {allowEdit && allowDelete && <div style={{ height: 1, background: '#f1f5f9', margin: '0 10px' }} />}
           {allowDelete && (
-            <button onClick={() => { setOpen(false); onDelete() }} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 5, padding: '6px 10px', border: 'none', background: 'none', color: '#dc2626', fontSize: 11, fontWeight: 600, fontFamily: "'Hind Siliguri', sans-serif", cursor: 'pointer' }}
+            <button type="button" onClick={() => { setOpen(false); onDelete() }} style={itemStyle('#b91c1c')}
               onMouseEnter={e => e.currentTarget.style.background = '#fef2f2'}
               onMouseLeave={e => e.currentTarget.style.background = 'none'}>
-              <MdDelete style={{ fontSize: 13 }} />মুছে ফেলুন
+              <MdDelete style={{ fontSize: 15 }} />মুছে ফেলুন
             </button>
           )}
         </div>
@@ -189,7 +223,7 @@ const ThreeDotMenu = ({ onEdit, onDelete, allowEdit, allowDelete }) => {
 }
 
 // ─────────────────────────────────────────
-// Main Ultra-Compact MemberCard
+// Main MemberCard
 // ─────────────────────────────────────────
 const MemberCard = ({ member, onEdit, onDelete, onToggleDue, onToggleCalled, onMarkPaid, onToggleConfirmed, onToggleLatePayer }) => {
   const authState = useAuthStore()
@@ -204,96 +238,121 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleDue, onToggleCalled, onM
   const isPaidToday = member.last_paid_date === today
   const phones = [member.phone_number, member.phone_number_2, member.phone_number_3].filter(Boolean)
   const address = formatAddress(member)
+  const initial = (member.full_name || '').trim().charAt(0) || '?'
 
   // Status indicator style
   const statusColor = hasClearedDate
-    ? '#22c55e'
+    ? '#059669'
     : isPaidToday
       ? '#10b981'
       : isToday
-        ? '#f59e0b'
+        ? '#d97706'
         : daysOverdue && member.is_due
-          ? '#ef4444'
+          ? '#dc2626'
           : null
+
+  const statusPill = hasClearedDate
+    ? { label: 'পরিশোধিত', bg: '#ecfdf5', color: '#047857', border: '#a7f3d0' }
+    : isPaidToday
+      ? { label: 'আজ পরিশোধ', bg: '#ecfdf5', color: '#047857', border: '#a7f3d0' }
+      : isToday
+        ? { label: 'আজ নির্ধারণ', bg: '#fffbeb', color: '#b45309', border: '#fde68a' }
+        : daysOverdue && member.is_due
+          ? { label: `+${daysOverdue} দিন`, bg: '#fef2f2', color: '#b91c1c', border: '#fecaca' }
+          : null
+
+  const overdue = !!(daysOverdue && member.is_due)
 
   return (
     <div style={{
-      background: '#fff', borderRadius: 12,
-      border: statusColor ? `1.5px solid ${statusColor}` : '1px solid #e2e8f0',
-      boxShadow: '0 2px 6px rgba(15,23,42,0.03)',
+      background: '#fff', borderRadius: 16,
+      border: statusColor ? `1.5px solid ${statusColor}66` : '1px solid #e6edf5',
+      boxShadow: '0 2px 10px rgba(13,31,60,0.05)',
       overflow: 'hidden',
-      transition: 'all 0.15s ease',
-      position: 'relative',
+      transition: 'transform 0.18s ease, box-shadow 0.18s ease',
+      position: 'relative', minWidth: 0, boxSizing: 'border-box',
     }}
-      onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 4px 14px rgba(15,23,42,0.08)' }}
-      onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 2px 6px rgba(15,23,42,0.03)' }}
+      onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 10px 26px rgba(13,31,60,0.11)' }}
+      onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 2px 10px rgba(13,31,60,0.05)' }}
     >
-      {/* Sleek top 3px accent line */}
-      {statusColor && <div style={{ height: 3, background: statusColor, width: '100%' }} />}
+      {/* Top accent: status colour, else navy→emerald with gold hairline */}
+      <div style={{
+        height: 3, width: '100%',
+        background: statusColor
+          ? `linear-gradient(90deg, ${statusColor}, ${statusColor}88)`
+          : 'linear-gradient(90deg, #0d1f3c, #059669 65%, #d9c07a)',
+      }} />
 
-      <div style={{ padding: '7px 9px 6px' }}>
+      <div style={{ padding: '12px 13px 11px' }}>
 
-        {/* ── Line 1: Name, Badges & Actions ── */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4, marginBottom: 2 }}>
-          <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
-            <h3 style={{ fontWeight: 800, fontSize: 13.5, color: '#0f172a', fontFamily: "'Hind Siliguri', sans-serif", margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {member.full_name}
-            </h3>
-            {member.is_confirmed && (
-              <MdVerified style={{ fontSize: 13, color: '#10b981', flexShrink: 0 }} title="নিশ্চিত কিস্তি পাবো" />
-            )}
-            {/* Status Pill inline */}
-            {hasClearedDate ? (
-              <span style={{ fontSize: 9, background: '#dcfce7', color: '#15803d', borderRadius: 4, padding: '1px 4px', fontWeight: 700, fontFamily: "'Hind Siliguri', sans-serif" }}>পরিশোধিত</span>
-            ) : isPaidToday ? (
-              <span style={{ fontSize: 9, background: '#d1fae5', color: '#047857', borderRadius: 4, padding: '1px 4px', fontWeight: 700, fontFamily: "'Hind Siliguri', sans-serif" }}>আজ পরিশোধ</span>
-            ) : isToday ? (
-              <span style={{ fontSize: 9, background: '#fef3c7', color: '#b45309', borderRadius: 4, padding: '1px 4px', fontWeight: 700, fontFamily: "'Hind Siliguri', sans-serif" }}>আজ নির্ধারণ</span>
-            ) : daysOverdue && member.is_due ? (
-              <span style={{ fontSize: 9, background: '#fee2e2', color: '#991b1b', borderRadius: 4, padding: '1px 4px', fontWeight: 700, fontFamily: "'Hind Siliguri', sans-serif" }}>+{daysOverdue}দিন</span>
-            ) : null}
+        {/* ── Header: avatar, name, badges & actions ── */}
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 10 }}>
+          <div aria-hidden="true" style={{
+            width: 42, height: 42, borderRadius: 13, flexShrink: 0,
+            background: 'linear-gradient(140deg,#0a1628,#0d1f3c 60%,#0a3d3a 135%)',
+            border: '1px solid rgba(217,192,122,0.5)',
+            color: '#f5d08a', fontSize: 17, fontWeight: 800, fontFamily: FONT,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 6px 16px rgba(10,22,40,0.28)', lineHeight: 1,
+          }}>
+            {initial}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
-            {member.member_number && (
-              <span style={{ background: '#f1f5f9', color: '#334155', borderRadius: 4, padding: '1px 5px', fontSize: 9.5, fontWeight: 700 }}>
-                #{member.member_number}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}>
+              <h3 style={{ fontWeight: 800, fontSize: 15, color: NAVY, fontFamily: FONT, margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: 1.35 }}>
+                {member.full_name}
+              </h3>
+              {member.is_confirmed && (
+                <MdVerified style={{ fontSize: 15, color: '#10b981', flexShrink: 0 }} title="নিশ্চিত কিস্তি পাবো" />
+              )}
+            </div>
+            {(member.father_name || address) && (
+              <div style={{ fontSize: 11.5, color: '#64748b', fontFamily: FONT, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', lineHeight: 1.45 }}>
+                {member.father_name && <span>স্বামী/পিতা: {member.father_name}</span>}
+                {member.father_name && address && <span style={{ color: '#cbd5e1', margin: '0 5px' }}>•</span>}
+                {address && <span><MdLocationOn style={{ fontSize: 11.5, color: '#94a3b8', verticalAlign: 'middle', marginRight: 1 }} />{address}</span>}
+              </div>
+            )}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap', marginTop: 6 }}>
+              <span style={{ background: '#0d1f3c', color: '#f5d08a', border: '1px solid rgba(217,192,122,0.45)', borderRadius: 999, padding: '2px 9px', fontSize: 10.5, fontWeight: 800, lineHeight: 1.45 }}>
+                VO-{String(member.vo_number).padStart(2, '0')}
               </span>
-            )}
-            <span style={{ background: '#e0e7ff', color: '#3730a3', borderRadius: 4, padding: '1px 5px', fontSize: 9.5, fontWeight: 700 }}>
-              VO-{String(member.vo_number).padStart(2, '0')}
-            </span>
-            {(allowEdit || allowDelete) && (
-              <ThreeDotMenu onEdit={() => onEdit(member)} onDelete={() => onDelete(member)} allowEdit={allowEdit} allowDelete={allowDelete} />
-            )}
+              {member.member_number && (
+                <span style={{ background: '#f1f5f9', color: '#334155', border: '1px solid #e2e8f0', borderRadius: 999, padding: '2px 9px', fontSize: 10.5, fontWeight: 700, lineHeight: 1.45 }}>
+                  #{member.member_number}
+                </span>
+              )}
+              {statusPill && (
+                <span style={{ background: statusPill.bg, color: statusPill.color, border: `1px solid ${statusPill.border}`, borderRadius: 999, padding: '2px 9px', fontSize: 10.5, fontWeight: 800, fontFamily: FONT, lineHeight: 1.45, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                  {overdue && <MdWarning style={{ fontSize: 11 }} />}
+                  {statusPill.label}
+                </span>
+              )}
+            </div>
           </div>
+
+          {(allowEdit || allowDelete) && (
+            <ThreeDotMenu onEdit={() => onEdit(member)} onDelete={() => onDelete(member)} allowEdit={allowEdit} allowDelete={allowDelete} />
+          )}
         </div>
 
-        {/* ── Line 2: Father Name & Address inline ── */}
-        {(member.father_name || address) && (
-          <div style={{ fontSize: 10, color: '#64748b', fontFamily: "'Hind Siliguri', sans-serif", marginBottom: 5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {member.father_name && <span>স্বামী/পিতা: {member.father_name}</span>}
-            {member.father_name && address && <span style={{ color: '#cbd5e1', margin: '0 4px' }}>•</span>}
-            {address && <span><MdLocationOn style={{ fontSize: 10, color: '#94a3b8', verticalAlign: 'middle', marginRight: 1 }} />{address}</span>}
-          </div>
-        )}
+        {/* ── Info box ── */}
+        <div style={{ background: '#f8fafc', borderRadius: 13, padding: '9px 10px', marginBottom: 10, display: 'flex', flexDirection: 'column', gap: 8, border: '1px solid #eef2f7', boxSizing: 'border-box' }}>
 
-        {/* ── Compact Integrated Info Box ── */}
-        <div style={{ background: '#f8fafc', borderRadius: 8, padding: '5px 7px', marginBottom: 6, display: 'flex', flexDirection: 'column', gap: 4, border: '1px solid #f1f5f9' }}>
-          
-          {/* Phones + Quick Contact Icons */}
+          {/* Phones + quick contact */}
           {phones.length > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               {phones.map((phoneObj, idx) => (
-                <div key={idx} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: '#fff', padding: '1px 5px', borderRadius: 4, border: '1px solid #e2e8f0' }}>
-                  <MdPhone style={{ fontSize: 10, color: '#4f46e5' }} />
-                  <a href={`tel:${phoneObj}`} style={{ fontSize: 10.5, color: '#4f46e5', fontWeight: 700, textDecoration: 'none' }}>
+                <div key={idx} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: '#fff', padding: '4px 8px', borderRadius: 999, border: '1px solid #e2e8f0', boxSizing: 'border-box' }}>
+                  <MdPhone style={{ fontSize: 12, color: EMERALD, flexShrink: 0 }} />
+                  <a href={`tel:${phoneObj}`} style={{ fontSize: 12, color: NAVY, fontWeight: 700, textDecoration: 'none', lineHeight: 1.4 }}>
                     {phoneObj}
                   </a>
-                  <a href={`https://wa.me/${intlPhone(phoneObj)}`} target="_blank" rel="noreferrer" title="WhatsApp" style={{ color: '#16a34a', display: 'flex', alignItems: 'center' }}>
-                    <RiWhatsappFill style={{ fontSize: 12 }} />
+                  <a href={`https://wa.me/${intlPhone(phoneObj)}`} target="_blank" rel="noreferrer" title="WhatsApp" aria-label="WhatsApp" style={{ color: '#16a34a', display: 'inline-flex', alignItems: 'center', padding: '2px' }}>
+                    <RiWhatsappFill style={{ fontSize: 15 }} />
                   </a>
-                  <a href={`https://www.imo.im/chat?phone=${intlPhone(phoneObj)}`} target="_blank" rel="noreferrer" title="IMO" style={{ color: '#7c3aed', fontSize: 8.5, fontWeight: 900, textDecoration: 'none', background: '#ede9fe', padding: '0 2px', borderRadius: 2 }}>
+                  <a href={`https://www.imo.im/chat?phone=${intlPhone(phoneObj)}`} target="_blank" rel="noreferrer" title="IMO" aria-label="IMO" style={{ color: '#0369a1', fontSize: 9.5, fontWeight: 900, textDecoration: 'none', background: '#e0f2fe', padding: '2px 5px', borderRadius: 999, lineHeight: 1.3 }}>
                     imo
                   </a>
                 </div>
@@ -301,61 +360,61 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleDue, onToggleCalled, onM
             </div>
           )}
 
-          {/* Key Stats Grid: Loan, Kisti & Dates in 1 Line / Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, background: '#fff', padding: '4px 6px', borderRadius: 6, border: '1px solid #edf2f7' }}>
-            <div>
-              <span style={{ fontSize: 9, color: '#64748b', display: 'block', fontFamily: "'Hind Siliguri', sans-serif" }}>ঋণ (মাসিক কিস্তি)</span>
-              <span style={{ fontSize: 11, fontWeight: 800, color: '#0f172a', fontFamily: "'Hind Siliguri', sans-serif" }}>
-                {formatMoney(member.loan_amount)} {member.loan_amount > 0 && <span style={{ color: '#166534', fontWeight: 700 }}>({formatMoney(member.loan_amount * 0.1)})</span>}
+          {/* Loan / kisti date */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10, background: '#fff', padding: '9px 11px', borderRadius: 11, border: '1px solid #edf2f7', boxSizing: 'border-box' }}>
+            <div style={{ minWidth: 0 }}>
+              <span style={{ fontSize: 10.5, color: '#94a3b8', display: 'block', fontFamily: FONT, fontWeight: 600, lineHeight: 1.45 }}>ঋণ (মাসিক কিস্তি)</span>
+              <span style={{ fontSize: 14.5, fontWeight: 800, color: NAVY, fontFamily: FONT, lineHeight: 1.4, overflowWrap: 'anywhere' }}>
+                {formatMoney(member.loan_amount)} {member.loan_amount > 0 && <span style={{ color: EMERALD, fontWeight: 800, fontSize: 12.5 }}>({formatMoney(member.loan_amount * 0.1)})</span>}
               </span>
             </div>
-            <div>
-              <span style={{ fontSize: 9, color: daysOverdue && member.is_due ? '#dc2626' : '#64748b', display: 'block', fontFamily: "'Hind Siliguri', sans-serif" }}>
+            <div style={{ textAlign: 'right', minWidth: 0 }}>
+              <span style={{ fontSize: 10.5, color: overdue ? '#dc2626' : '#94a3b8', display: 'block', fontFamily: FONT, fontWeight: 600, lineHeight: 1.45 }}>
                 কিস্তির তারিখ
               </span>
-              <span style={{ fontSize: 11, color: daysOverdue && member.is_due ? '#dc2626' : '#334155', fontWeight: 700, fontFamily: "'Hind Siliguri', sans-serif" }}>
+              <span style={{ fontSize: 13.5, color: overdue ? '#dc2626' : '#1e293b', fontWeight: 800, fontFamily: FONT, lineHeight: 1.4, whiteSpace: 'nowrap' }}>
                 {formatDate(member.loan_payment_date)}
               </span>
             </div>
           </div>
 
-          {/* Sub-dates row (if disbursement / expected / cleared date present) */}
+          {/* Sub-dates row (expected / disbursement / cleared) */}
           {(hasExpectedDate || member.loan_disbursement_date || hasClearedDate) && (
-            <div style={{ fontSize: 10, color: '#475569', fontFamily: "'Hind Siliguri', sans-serif", display: 'flex', alignItems: 'center', gap: 6 }}>
-              {hasExpectedDate && <span style={{ color: '#1d4ed8', fontWeight: 600 }}>সম্ভাব্য: {formatDate(member.expected_payment_date)}</span>}
-              {!hasExpectedDate && member.loan_disbursement_date && <span style={{ color: '#15803d', fontWeight: 600 }}>বিতরণ: {formatDate(member.loan_disbursement_date)}</span>}
-              {!hasExpectedDate && !member.loan_disbursement_date && hasClearedDate && <span style={{ color: '#15803d', fontWeight: 600 }}>পরিশোধ: {formatDate(member.loan_cleared_date)}</span>}
+            <div style={{ fontSize: 11.5, color: '#475569', fontFamily: FONT, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', lineHeight: 1.5 }}>
+              {hasExpectedDate && <span style={{ color: '#0369a1', fontWeight: 700 }}>সম্ভাব্য: {formatDate(member.expected_payment_date)}</span>}
+              {!hasExpectedDate && member.loan_disbursement_date && <span style={{ color: '#047857', fontWeight: 700 }}>বিতরণ: {formatDate(member.loan_disbursement_date)}</span>}
+              {!hasExpectedDate && !member.loan_disbursement_date && hasClearedDate && <span style={{ color: '#047857', fontWeight: 700 }}>পরিশোধ: {formatDate(member.loan_cleared_date)}</span>}
             </div>
           )}
 
-          {/* Extra Amount Highlight */}
+          {/* Extra amount */}
           {hasExtraAmount && (
-            <div style={{ background: '#fef3c7', borderRadius: 4, padding: '3px 6px', border: '1px solid #fde68a', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-                <MdCurrencyExchange style={{ fontSize: 11, color: '#d97706' }} />
-                <span style={{ fontSize: 10.5, fontWeight: 700, color: '#92400e', fontFamily: "'Hind Siliguri', sans-serif" }}>
+            <div style={{ background: '#fffbeb', borderRadius: 10, padding: '7px 10px', border: '1px solid #fde68a', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', boxSizing: 'border-box' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}>
+                <MdCurrencyExchange style={{ fontSize: 14, color: '#d97706', flexShrink: 0 }} />
+                <span style={{ fontSize: 12.5, fontWeight: 800, color: '#92400e', fontFamily: FONT, lineHeight: 1.45 }}>
                   অতিরিক্ত: {formatMoney(member.extra_amount)}
                 </span>
               </div>
               {member.extra_amount_date && (
-                <span style={{ fontSize: 9, color: '#b45309', fontFamily: "'Hind Siliguri', sans-serif" }}>
+                <span style={{ fontSize: 11, color: '#b45309', fontFamily: FONT, fontWeight: 600, textAlign: 'right' }}>
                   {formatDate(member.extra_amount_date)}
                 </span>
               )}
             </div>
           )}
 
-          {/* Extra Note */}
+          {/* Extra note */}
           {member.extra_amount_note && (
-            <div style={{ background: '#fffbeb', borderRadius: 4, padding: '3px 6px', border: '1px solid #fef3c7', display: 'flex', alignItems: 'flex-start', gap: 3 }}>
-              <MdNotes style={{ fontSize: 10, color: '#b45309', flexShrink: 0, marginTop: 1 }} />
-              <span style={{ fontSize: 10, color: '#78350f', fontFamily: "'Hind Siliguri', sans-serif", lineHeight: 1.2 }}>{member.extra_amount_note}</span>
+            <div style={{ background: '#fffbeb', borderRadius: 10, padding: '7px 10px', border: '1px solid #fef3c7', display: 'flex', alignItems: 'flex-start', gap: 6, boxSizing: 'border-box' }}>
+              <MdNotes style={{ fontSize: 13, color: '#b45309', flexShrink: 0, marginTop: 2 }} />
+              <span style={{ fontSize: 11.5, color: '#78350f', fontFamily: FONT, lineHeight: 1.55, minWidth: 0, overflowWrap: 'anywhere' }}>{member.extra_amount_note}</span>
             </div>
           )}
         </div>
 
-        {/* ── Line 3: Ultra-Compact Status Toggles ── */}
-        <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap', alignItems: 'center' }}>
+        {/* ── Status toggles ── */}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           <ToggleWithConfirm
             id={`toggle-due-${member.id}`}
             on={member.is_due}
@@ -411,4 +470,3 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleDue, onToggleCalled, onM
 }
 
 export default MemberCard
-

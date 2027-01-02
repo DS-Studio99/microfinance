@@ -3,11 +3,30 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import toast from 'react-hot-toast'
 import { DHAKA_TIME_ZONE } from '../lib/date'
+import BrandEmblem from '../components/BrandEmblem'
 import {
-  MdArrowBack, MdBook, MdGroups, MdPerson, MdAdd,
+  MdArrowBack, MdBook, MdGroups, MdAdd,
   MdCheckCircle, MdSwapHoriz, MdRefresh, MdClose,
-  MdLocalLibrary, MdInventory,
+  MdLocalLibrary, MdInventory, MdCancel,
 } from 'react-icons/md'
+
+/**
+ * Book collection — professional navy/emerald redesign matching
+ * Dashboard/Settings. Visual only: queries, filters, add/return/
+ * unreturn, status and note updates are unchanged.
+ * All spacing is inline style (global reset kills Tailwind spacing);
+ * focus styling is scoped under .book- classes.
+ */
+
+const FONT = "'Hind Siliguri', sans-serif"
+const NAVY = '#0d1f3c'
+const EMERALD = '#059669'
+const GOLD = '#d9c07a'
+
+const labelStyle = {
+  fontSize: 13.5, fontWeight: 600, color: '#334155',
+  fontFamily: FONT, display: 'block', marginBottom: 6, lineHeight: 1.4,
+}
 
 const BookCollectionPage = () => {
   const navigate = useNavigate()
@@ -147,127 +166,205 @@ const BookCollectionPage = () => {
     return acc
   }, {})
 
-  const fieldStyle = {
-    width: '100%', padding: '10px 12px', borderRadius: 10,
-    border: '1.5px solid #e2e8f0', fontSize: 13, outline: 'none',
-    fontFamily: "'Hind Siliguri', sans-serif", transition: 'border-color 0.2s',
-    boxSizing: 'border-box', background: '#fff', color: '#0f172a',
+  const chipStyle = {
+    background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)',
+    borderRadius: 14, padding: '9px 16px', textAlign: 'center', minWidth: 78,
+    boxSizing: 'border-box',
   }
+
+  const tabPillStyle = (active) => ({
+    display: 'inline-flex', alignItems: 'center', gap: 6,
+    padding: '10px 16px', minHeight: 46, boxSizing: 'border-box',
+    borderRadius: 999, fontSize: 13.5, fontWeight: 700, cursor: 'pointer',
+    border: `1px solid ${active ? NAVY : '#dbe5f0'}`,
+    background: active ? 'linear-gradient(135deg,#123a6e,#0d1f3c)' : '#fff',
+    color: active ? '#fff' : '#64748b',
+    boxShadow: active ? '0 6px 14px rgba(13,31,60,0.26)' : '0 2px 8px rgba(10,22,40,0.05)',
+    transition: 'background 0.2s ease, color 0.2s ease',
+    fontFamily: FONT, WebkitTapHighlightColor: 'transparent',
+  })
+
+  const statusSegStyle = (active, activeColor) => ({
+    padding: '8px 14px', minHeight: 38, boxSizing: 'border-box',
+    borderRadius: 999, border: 'none', fontSize: 12.5, fontWeight: 700,
+    fontFamily: FONT, cursor: 'pointer',
+    background: active ? '#fff' : 'transparent',
+    color: active ? activeColor : '#64748b',
+    boxShadow: active ? '0 2px 8px rgba(10,22,40,0.08)' : 'none',
+    transition: 'background 0.2s ease, color 0.2s ease',
+    WebkitTapHighlightColor: 'transparent',
+  })
+
+  const voChipStyle = (active) => ({
+    padding: '8px 14px', minHeight: 38, boxSizing: 'border-box',
+    borderRadius: 999, fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
+    border: `1px solid ${active ? EMERALD : '#dbe5f0'}`,
+    background: active ? 'linear-gradient(135deg,#10b981,#059669)' : '#fff',
+    color: active ? '#fff' : '#64748b',
+    boxShadow: active ? '0 4px 12px rgba(5,150,105,0.28)' : 'none',
+    transition: 'background 0.2s ease, color 0.2s ease',
+    fontFamily: FONT, WebkitTapHighlightColor: 'transparent',
+  })
 
   return (
     <>
       <style>{`
-        .book-card {
-          background: #fff; border-radius: 14px;
-          border: 1.5px solid #e0e7ff; margin-bottom: 9px;
-          transition: transform 0.2s, box-shadow 0.2s;
-          animation: slideUp 0.35s ease-out both;
-          overflow: hidden;
+        .book-input {
+          width: 100%; height: 50px; box-sizing: border-box;
+          padding: 0 14px; border-radius: 12px;
+          border: 1.5px solid #dbe5f0; background: #f8fafc;
+          font-size: 14.5px; font-family: 'Hind Siliguri', sans-serif;
+          color: #0d1f3c; outline: none;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
         }
-        .book-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(79,70,229,0.1); }
-        .status-badge { border-radius: 10px; padding: 3px 10px; font-size: 11px; font-weight: 700; font-family: 'Hind Siliguri', sans-serif; }
-        .running { background: #f0fdf4; color: #16a34a; }
-        .cancelled { background: #fef2f2; color: #dc2626; }
-        .tab-pill { padding: 8px 18px; border-radius: 22px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; font-family: 'Hind Siliguri', sans-serif; }
-        .tab-pill.active { background: linear-gradient(135deg,#4f46e5,#7c3aed); color: #fff; box-shadow: 0 4px 14px rgba(79,70,229,0.3); }
-        .tab-pill:not(.active) { background: #f1f5f9; color: #64748b; }
-        .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(6px); z-index: 1000; display: flex; align-items: flex-end; justify-content: center; animation: fadeIn 0.2s ease-out; }
-        .modal-box { background: #fff; border-radius: 24px 24px 0 0; padding: 1.5rem; width: 100%; max-width: 500px; animation: slideUp 0.3s ease-out; }
-        input:focus, select:focus { border-color: #4f46e5 !important; box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
-        @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
-        .vo-section { background: #fafbff; border-radius: 14px; border: 1.5px solid #e0e7ff; margin-bottom: 1rem; overflow: hidden; }
-        .vo-section-header { background: linear-gradient(135deg,#e0e7ff,#c7d2fe); padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; }
+        .book-input::placeholder { color: #94a3b8; }
+        .book-input:focus {
+          border-color: #059669; background: #fff;
+          box-shadow: 0 0 0 3px rgba(5,150,105,0.14);
+        }
+        .book-input:disabled { opacity: 0.6; cursor: not-allowed; }
+        .book-note-input:focus {
+          border-color: #059669 !important;
+          box-shadow: 0 0 0 3px rgba(5,150,105,0.12);
+          background: #fff !important;
+        }
+        .book-btn:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
+        .book-btn:active:not(:disabled) { transform: scale(0.985); }
+        .book-row { animation: slideUp 0.35s ease-out both; }
+        @media (prefers-reduced-motion: reduce) {
+          .book-row, .book-rise { animation: none !important; }
+        }
       `}</style>
 
-      <div className="page-enter">
-        {/* Header */}
-        <div style={{
-          background: 'linear-gradient(135deg,#0ea5e9,#0284c7)',
-          borderRadius: 20, padding: '1.25rem 1.4rem', marginBottom: '1.25rem',
-          boxShadow: '0 8px 28px rgba(14,165,233,0.35)', position: 'relative', overflow: 'hidden',
+      <div className="page-enter" style={{ maxWidth: 900, margin: '0 auto', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
+        {/* ── Header banner ── */}
+        <div className="book-rise" style={{
+          position: 'relative', overflow: 'hidden',
+          background: 'linear-gradient(120deg,#0a1628 0%,#0d1f3c 55%,#0a2e2a 130%)',
+          borderRadius: 20, padding: 'clamp(16px,4vw,24px)', marginBottom: 16,
+          boxShadow: '0 14px 34px rgba(8,20,38,0.28)',
+          boxSizing: 'border-box', minWidth: 0,
           animation: 'slideUp 0.4s ease-out both',
         }}>
-          <div style={{ position: 'absolute', top: -30, right: -30, width: 150, height: 150, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', pointerEvents: 'none' }} />
-          <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <button onClick={() => navigate('/dashboard')}
-                style={{ background: 'rgba(255,255,255,0.2)', border: 'none', borderRadius: 10, width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}>
+          <div aria-hidden="true" style={{ position: 'absolute', top: -60, right: -40, width: 220, height: 220, borderRadius: '50%', background: 'radial-gradient(circle, rgba(16,185,129,0.22), transparent 70%)', pointerEvents: 'none' }} />
+          <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 2, background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
+          <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: '1 1 220px' }}>
+              <button type="button" className="book-btn" aria-label="ড্যাশবোর্ডে ফিরুন" onClick={() => navigate('/dashboard')}
+                style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.16)', borderRadius: 11, width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff', flexShrink: 0, padding: 0, WebkitTapHighlightColor: 'transparent' }}>
                 <MdArrowBack style={{ fontSize: 20 }} />
               </button>
-              <div>
-                <h1 style={{ fontSize: 20, fontWeight: 800, color: '#fff', fontFamily: "'Hind Siliguri', sans-serif", marginBottom: 2 }}>বই সংগ্রহ</h1>
-                <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', fontFamily: "'Hind Siliguri', sans-serif" }}>
+              <BrandEmblem size={50} variant="topbar" />
+              <div style={{ minWidth: 0 }}>
+                <h1 style={{ fontSize: 'clamp(19px,5vw,23px)', fontWeight: 800, color: '#fff', fontFamily: FONT, lineHeight: 1.25 }}>বই সংগ্রহ</h1>
+                <p style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.72)', fontFamily: FONT, marginTop: 2, lineHeight: 1.5 }}>
                   মোট {books.length} টি বই • {withMeCount} আমার কাছে • {returnedCount} ফেরত
                 </p>
               </div>
             </div>
-            <button onClick={() => setShowAddModal(true)}
-              style={{ background: 'rgba(255,255,255,0.25)', border: '1.5px solid rgba(255,255,255,0.4)', borderRadius: 12, padding: '8px 14px', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, fontFamily: "'Hind Siliguri', sans-serif" }}>
-              <MdAdd style={{ fontSize: 18 }} />
-              বই যোগ
-            </button>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'stretch' }}>
+              <div style={chipStyle}>
+                <div style={{ fontSize: 21, fontWeight: 800, color: '#fff', lineHeight: 1.1 }}>{loading ? '...' : withMeCount}</div>
+                <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.68)', fontFamily: FONT, marginTop: 2 }}>আমার কাছে</div>
+              </div>
+              <div style={chipStyle}>
+                <div style={{ fontSize: 21, fontWeight: 800, color: '#6ee7b7', lineHeight: 1.1 }}>{loading ? '...' : returnedCount}</div>
+                <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.68)', fontFamily: FONT, marginTop: 2 }}>ফেরত</div>
+              </div>
+              <button type="button" className="book-btn" onClick={() => setShowAddModal(true)}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                  padding: '10px 18px', minHeight: 50, boxSizing: 'border-box',
+                  background: 'linear-gradient(135deg,#10b981,#059669)', color: '#fff',
+                  border: 'none', borderRadius: 13, fontSize: 14, fontWeight: 700,
+                  fontFamily: FONT, cursor: 'pointer',
+                  boxShadow: '0 6px 16px rgba(5,150,105,0.35)',
+                  WebkitTapHighlightColor: 'transparent',
+                }}>
+                <MdAdd style={{ fontSize: 19 }} />
+                বই যোগ
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Stats row */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: '1.25rem', animation: 'slideUp 0.4s ease-out 0.1s both' }}>
-          <div style={{ background: 'linear-gradient(135deg,#0ea5e9,#0284c7)', borderRadius: 14, padding: '0.9rem 1rem', boxShadow: '0 4px 16px rgba(14,165,233,0.25)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-              <MdLocalLibrary style={{ color: '#fff', fontSize: 20 }} />
-              <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.8)', fontFamily: "'Hind Siliguri', sans-serif" }}>আমার কাছে আছে</span>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16, animation: 'slideUp 0.4s ease-out 0.08s both' }} className="book-rise">
+          <div style={{ background: '#fff', borderRadius: 18, border: '1px solid #e6edf5', padding: '16px', boxShadow: '0 2px 12px rgba(10,22,40,0.06)', position: 'relative', overflow: 'hidden', minWidth: 0, boxSizing: 'border-box' }}>
+            <div aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg,${NAVY},${GOLD}88)` }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+              <span style={{ width: 40, height: 40, borderRadius: 12, background: '#eef2f7', border: '1px solid #dbe5f0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <MdLocalLibrary style={{ color: NAVY, fontSize: 21 }} />
+              </span>
+              <span style={{ fontSize: 12.5, fontWeight: 600, color: '#64748b', fontFamily: FONT, lineHeight: 1.4 }}>আমার কাছে আছে</span>
             </div>
-            <p style={{ fontSize: 32, fontWeight: 800, color: '#fff', lineHeight: 1 }}>{withMeCount}</p>
+            <p style={{ fontSize: 32, fontWeight: 800, color: NAVY, lineHeight: 1.1, textAlign: 'right' }}>{loading ? '...' : withMeCount}</p>
           </div>
-          <div style={{ background: 'linear-gradient(135deg,#10b981,#059669)', borderRadius: 14, padding: '0.9rem 1rem', boxShadow: '0 4px 16px rgba(16,185,129,0.25)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-              <MdInventory style={{ color: '#fff', fontSize: 20 }} />
-              <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.8)', fontFamily: "'Hind Siliguri', sans-serif" }}>ফেরত দিয়েছি</span>
+          <div style={{ background: '#fff', borderRadius: 18, border: '1px solid #e6edf5', padding: '16px', boxShadow: '0 2px 12px rgba(10,22,40,0.06)', position: 'relative', overflow: 'hidden', minWidth: 0, boxSizing: 'border-box' }}>
+            <div aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: 'linear-gradient(90deg,#059669,#10b98166)' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+              <span style={{ width: 40, height: 40, borderRadius: 12, background: '#ecfdf5', border: '1px solid #d1fae5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <MdInventory style={{ color: EMERALD, fontSize: 21 }} />
+              </span>
+              <span style={{ fontSize: 12.5, fontWeight: 600, color: '#64748b', fontFamily: FONT, lineHeight: 1.4 }}>ফেরত দিয়েছি</span>
             </div>
-            <p style={{ fontSize: 32, fontWeight: 800, color: '#fff', lineHeight: 1 }}>{returnedCount}</p>
+            <p style={{ fontSize: 32, fontWeight: 800, color: EMERALD, lineHeight: 1.1, textAlign: 'right' }}>{loading ? '...' : returnedCount}</p>
           </div>
         </div>
 
-        {/* Tab + VO filter */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '0.75rem', animation: 'slideUp 0.4s ease-out 0.15s both' }}>
+        {/* Tab + status filter */}
+        <div className="book-rise" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12, animation: 'slideUp 0.4s ease-out 0.14s both' }}>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className={`tab-pill ${activeTab === 'with-me' ? 'active' : ''}`} onClick={() => setActiveTab('with-me')}>
-              📚 আমার কাছে আছে ({withMeCount})
+            <button type="button" className="book-btn" style={tabPillStyle(activeTab === 'with-me')} onClick={() => setActiveTab('with-me')}>
+              <MdLocalLibrary style={{ fontSize: 17 }} />
+              আমার কাছে আছে ({withMeCount})
             </button>
-            <button className={`tab-pill ${activeTab === 'returned' ? 'active' : ''}`} onClick={() => setActiveTab('returned')}>
-              ✅ ফেরত দিয়েছি ({returnedCount})
+            <button type="button" className="book-btn" style={tabPillStyle(activeTab === 'returned')} onClick={() => setActiveTab('returned')}>
+              <MdCheckCircle style={{ fontSize: 17, color: activeTab === 'returned' ? '#6ee7b7' : EMERALD }} />
+              ফেরত দিয়েছি ({returnedCount})
             </button>
           </div>
 
-          <div style={{ display: 'flex', gap: 4, background: '#f1f5f9', padding: '4px', borderRadius: '20px' }}>
-            <button 
+          <div style={{ display: 'flex', gap: 4, background: '#eef2f7', border: '1px solid #e6edf5', padding: 4, borderRadius: 999, boxSizing: 'border-box' }}>
+            <button
+              type="button"
+              className="book-btn"
               onClick={() => setSelectedStatus('running')}
-              style={{ padding: '6px 14px', borderRadius: '16px', border: 'none', fontSize: 12, fontWeight: 700, fontFamily: "'Hind Siliguri', sans-serif", cursor: 'pointer', background: selectedStatus === 'running' ? '#fff' : 'transparent', color: selectedStatus === 'running' ? '#16a34a' : '#64748b', boxShadow: selectedStatus === 'running' ? '0 2px 8px rgba(0,0,0,0.05)' : 'none', transition: 'all 0.2s' }}>
+              style={statusSegStyle(selectedStatus === 'running', EMERALD)}>
               রানিং
             </button>
-            <button 
+            <button
+              type="button"
+              className="book-btn"
               onClick={() => setSelectedStatus('cancelled')}
-              style={{ padding: '6px 14px', borderRadius: '16px', border: 'none', fontSize: 12, fontWeight: 700, fontFamily: "'Hind Siliguri', sans-serif", cursor: 'pointer', background: selectedStatus === 'cancelled' ? '#fff' : 'transparent', color: selectedStatus === 'cancelled' ? '#dc2626' : '#64748b', boxShadow: selectedStatus === 'cancelled' ? '0 2px 8px rgba(0,0,0,0.05)' : 'none', transition: 'all 0.2s' }}>
+              style={statusSegStyle(selectedStatus === 'cancelled', '#dc2626')}>
               বাতিল
             </button>
-            <button 
+            <button
+              type="button"
+              className="book-btn"
               onClick={() => setSelectedStatus('all')}
-              style={{ padding: '6px 14px', borderRadius: '16px', border: 'none', fontSize: 12, fontWeight: 700, fontFamily: "'Hind Siliguri', sans-serif", cursor: 'pointer', background: selectedStatus === 'all' ? '#fff' : 'transparent', color: selectedStatus === 'all' ? '#4f46e5' : '#64748b', boxShadow: selectedStatus === 'all' ? '0 2px 8px rgba(0,0,0,0.05)' : 'none', transition: 'all 0.2s' }}>
+              style={statusSegStyle(selectedStatus === 'all', NAVY)}>
               সব
             </button>
           </div>
         </div>
 
         {/* VO filter */}
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: '1rem', animation: 'slideUp 0.4s ease-out 0.2s both' }}>
+        <div className="book-rise" style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginBottom: 16, animation: 'slideUp 0.4s ease-out 0.2s both' }}>
           <button
+            type="button"
+            className="book-btn"
             onClick={() => setSelectedVO('all')}
-            style={{ padding: '5px 12px', borderRadius: 16, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', border: '1.5px solid', transition: 'all 0.2s', fontFamily: "'Hind Siliguri', sans-serif", background: selectedVO === 'all' ? '#0ea5e9' : '#fff', color: selectedVO === 'all' ? '#fff' : '#64748b', borderColor: selectedVO === 'all' ? '#0ea5e9' : '#e2e8f0' }}>
+            style={voChipStyle(selectedVO === 'all')}>
             সব ভিও
           </button>
           {[...new Set(books.map(b => b.vo_number))].sort((a, b) => a - b).map(voNum => (
             <button key={voNum}
+              type="button"
+              className="book-btn"
               onClick={() => setSelectedVO(String(voNum))}
-              style={{ padding: '5px 12px', borderRadius: 16, fontSize: 11.5, fontWeight: 600, cursor: 'pointer', border: '1.5px solid', transition: 'all 0.2s', fontFamily: "'Hind Siliguri', sans-serif", background: selectedVO === String(voNum) ? '#0ea5e9' : '#fff', color: selectedVO === String(voNum) ? '#fff' : '#64748b', borderColor: selectedVO === String(voNum) ? '#0ea5e9' : '#e2e8f0' }}>
+              style={voChipStyle(selectedVO === String(voNum))}>
               {getVOName(voNum)}
             </button>
           ))}
@@ -275,67 +372,74 @@ const BookCollectionPage = () => {
 
         {/* Book list */}
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8', fontFamily: "'Hind Siliguri', sans-serif" }}>
-            <MdRefresh style={{ fontSize: 40, animation: 'spin 1s linear infinite', marginBottom: 10 }} />
-            <p>লোড হচ্ছে...</p>
+          <div style={{ background: '#fff', border: '1px solid #e6edf5', borderRadius: 18, textAlign: 'center', padding: '44px 20px', color: '#94a3b8', fontFamily: FONT, boxSizing: 'border-box' }}>
+            <MdRefresh style={{ fontSize: 38, color: EMERALD, animation: 'spin 1s linear infinite', marginBottom: 10 }} />
+            <p style={{ fontSize: 13.5 }}>লোড হচ্ছে...</p>
           </div>
         ) : filtered.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '3rem' }}>
-            <MdBook style={{ fontSize: 52, color: '#bae6fd', marginBottom: 12 }} />
-            <p style={{ color: '#94a3b8', fontFamily: "'Hind Siliguri', sans-serif", fontSize: 14 }}>
+          <div style={{ background: '#fff', border: '1px dashed #cbd5e1', borderRadius: 18, textAlign: 'center', padding: '44px 20px', boxSizing: 'border-box' }}>
+            <div style={{ width: 60, height: 60, borderRadius: 16, background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px' }}>
+              <MdBook style={{ fontSize: 30, color: '#94a3b8' }} />
+            </div>
+            <p style={{ color: '#64748b', fontFamily: FONT, fontSize: 14, lineHeight: 1.55 }}>
               {activeTab === 'with-me' ? 'কোনো বই এখন আমার কাছে নেই' : 'কোনো ফেরত দেওয়া বই নেই'}
             </p>
             {activeTab === 'with-me' && (
-              <button onClick={() => setShowAddModal(true)}
-                style={{ marginTop: 14, padding: '10px 22px', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#0ea5e9,#0284c7)', color: '#fff', fontWeight: 700, cursor: 'pointer', fontSize: 14, fontFamily: "'Hind Siliguri', sans-serif" }}>
-                + বই যোগ করুন
+              <button type="button" className="book-btn" onClick={() => setShowAddModal(true)}
+                style={{ marginTop: 16, padding: '12px 24px', minHeight: 50, boxSizing: 'border-box', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#10b981,#059669)', color: '#fff', fontWeight: 700, cursor: 'pointer', fontSize: 14, fontFamily: FONT, display: 'inline-flex', alignItems: 'center', gap: 6, boxShadow: '0 6px 16px rgba(5,150,105,0.28)', WebkitTapHighlightColor: 'transparent' }}>
+                <MdAdd style={{ fontSize: 18 }} /> বই যোগ করুন
               </button>
             )}
           </div>
         ) : (
           Object.entries(grouped).map(([voNum, vBooks]) => (
-            <div key={voNum} className="vo-section">
-              <div className="vo-section-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <MdGroups style={{ color: '#4f46e5', fontSize: 20 }} />
-                  <span style={{ fontWeight: 700, color: '#3730a3', fontFamily: "'Hind Siliguri', sans-serif", fontSize: 14 }}>
+            <section key={voNum} style={{ background: '#fff', borderRadius: 18, border: '1px solid #e6edf5', marginBottom: 16, overflow: 'hidden', boxShadow: '0 2px 12px rgba(10,22,40,0.05)', boxSizing: 'border-box' }}>
+              <div style={{ background: '#f8fafc', borderBottom: '1px solid #eef2f7', padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, boxSizing: 'border-box' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                  <span style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(135deg,#0d1f3c,#123a6e)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 10px rgba(13,31,60,0.22)' }}>
+                    <MdGroups style={{ color: '#6ee7b7', fontSize: 19 }} />
+                  </span>
+                  <span style={{ fontWeight: 800, color: NAVY, fontFamily: FONT, fontSize: 14.5, overflowWrap: 'anywhere' }}>
                     {getVOName(voNum)}
                   </span>
-                  <span style={{ background: '#4f46e5', color: '#fff', borderRadius: 20, padding: '1px 8px', fontSize: 11, fontWeight: 700 }}>
-                    {vBooks.length} টি
-                  </span>
                 </div>
+                <span style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', borderRadius: 999, padding: '3px 11px', fontSize: 11.5, fontWeight: 700, fontFamily: FONT, whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  {vBooks.length} টি
+                </span>
               </div>
-              <div style={{ padding: '0.6rem 0.75rem' }}>
+              <div style={{ padding: '12px 14px 4px', boxSizing: 'border-box' }}>
                 {vBooks.map((book, idx) => (
-                  <div key={book.id} className="book-card" style={{ animationDelay: `${idx * 0.05}s` }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0.75rem 1rem' }}>
-                      <div style={{ width: 40, height: 40, borderRadius: 12, background: activeTab === 'with-me' ? 'linear-gradient(135deg,#e0f2fe,#bae6fd)' : 'linear-gradient(135deg,#dcfce7,#bbf7d0)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <MdBook style={{ color: activeTab === 'with-me' ? '#0ea5e9' : '#16a34a', fontSize: 22 }} />
+                  <div key={book.id} className="book-row" style={{ background: '#fff', border: '1px solid #eef2f7', borderRadius: 14, marginBottom: 10, animationDelay: `${idx * 0.05}s`, boxSizing: 'border-box' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 14px', flexWrap: 'wrap', boxSizing: 'border-box' }}>
+                      <div style={{ width: 42, height: 42, borderRadius: 12, background: activeTab === 'with-me' ? '#eef2f7' : '#ecfdf5', border: `1px solid ${activeTab === 'with-me' ? '#dbe5f0' : '#d1fae5'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <MdBook style={{ color: activeTab === 'with-me' ? NAVY : EMERALD, fontSize: 22 }} />
                       </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <p style={{ fontWeight: 700, color: '#0f172a', fontSize: 14, fontFamily: "'Hind Siliguri', sans-serif" }}>
+                      <div style={{ flex: '1 1 180px', minWidth: 0 }}>
+                        <p style={{ fontWeight: 700, color: NAVY, fontSize: 14.5, fontFamily: FONT, lineHeight: 1.35, overflowWrap: 'anywhere' }}>
                           {book.member_name}
                         </p>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
                           {/* Membership status toggle */}
                           <select
+                            aria-label="সদস্যপদ অবস্থা"
                             value={book.membership_status}
                             onChange={e => handleStatusChange(book.id, e.target.value)}
                             onClick={e => e.stopPropagation()}
-                            style={{ fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 8, border: '1.5px solid', cursor: 'pointer', fontFamily: "'Hind Siliguri', sans-serif", outline: 'none', background: book.membership_status === 'running' ? '#f0fdf4' : '#fef2f2', color: book.membership_status === 'running' ? '#16a34a' : '#dc2626', borderColor: book.membership_status === 'running' ? '#86efac' : '#fca5a5' }}>
+                            style={{ fontSize: 11.5, fontWeight: 700, padding: '5px 8px', minHeight: 32, boxSizing: 'border-box', borderRadius: 9, border: '1px solid', cursor: 'pointer', fontFamily: FONT, outline: 'none', background: book.membership_status === 'running' ? '#ecfdf5' : '#fef2f2', color: book.membership_status === 'running' ? '#047857' : '#dc2626', borderColor: book.membership_status === 'running' ? '#a7f3d0' : '#fecaca' }}>
                             <option value="running">রানিং</option>
                             <option value="cancelled">বাতিল</option>
                           </select>
                           <input
                             type="text"
+                            className="book-note-input"
+                            aria-label="কারণ বা নোট"
                             placeholder="কারণ/নোট..."
                             defaultValue={book.note || ''}
                             onBlur={(e) => { if(e.target.value !== (book.note || '')) handleUpdateNote(book.id, e.target.value) }}
-                            style={{ flex: 1, minWidth: 60, fontSize: 11, padding: '2px 6px', borderRadius: 4, border: '1px dashed #cbd5e1', background: 'transparent', color: '#64748b', fontFamily: "'Hind Siliguri', sans-serif", outline: 'none' }}
+                            style={{ flex: '1 1 90px', minWidth: 80, fontSize: 12, padding: '6px 9px', minHeight: 32, boxSizing: 'border-box', borderRadius: 9, border: '1px dashed #cbd5e1', background: '#f8fafc', color: '#475569', fontFamily: FONT, outline: 'none', transition: 'border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease' }}
                           />
                           {book.returned_at && (
-                            <span style={{ fontSize: 11, color: '#94a3b8', fontFamily: "'Hind Siliguri', sans-serif" }}>
+                            <span style={{ fontSize: 11, fontWeight: 700, color: '#047857', background: '#ecfdf5', border: '1px solid #d1fae5', borderRadius: 999, padding: '3px 9px', fontFamily: FONT, whiteSpace: 'nowrap' }}>
                               {new Date(book.returned_at).toLocaleDateString('bn-BD', { month: 'short', day: 'numeric', timeZone: DHAKA_TIME_ZONE })}
                             </span>
                           )}
@@ -344,16 +448,20 @@ const BookCollectionPage = () => {
                       {/* Return / Unreturn button */}
                       {activeTab === 'with-me' ? (
                         <button
+                          type="button"
+                          className="book-btn"
                           onClick={() => handleReturnBook(book.id)}
-                          style={{ background: 'linear-gradient(135deg,#10b981,#059669)', border: 'none', borderRadius: 10, padding: '7px 12px', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, fontFamily: "'Hind Siliguri', sans-serif", flexShrink: 0 }}>
-                          <MdSwapHoriz style={{ fontSize: 16 }} />
+                          style={{ background: 'linear-gradient(135deg,#10b981,#059669)', border: 'none', borderRadius: 11, padding: '10px 14px', minHeight: 44, boxSizing: 'border-box', color: '#fff', cursor: 'pointer', fontSize: 12.5, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, fontFamily: FONT, flexShrink: 0, boxShadow: '0 4px 12px rgba(5,150,105,0.26)', WebkitTapHighlightColor: 'transparent' }}>
+                          <MdSwapHoriz style={{ fontSize: 17 }} />
                           ফেরত দিয়েছি
                         </button>
                       ) : (
                         <button
+                          type="button"
+                          className="book-btn"
                           onClick={() => handleUnreturnBook(book.id)}
-                          style={{ background: '#f1f5f9', border: '1.5px solid #e2e8f0', borderRadius: 10, padding: '7px 12px', color: '#64748b', cursor: 'pointer', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, fontFamily: "'Hind Siliguri', sans-serif", flexShrink: 0 }}>
-                          <MdSwapHoriz style={{ fontSize: 16 }} />
+                          style={{ background: '#f1f5f9', border: '1px solid #dbe5f0', borderRadius: 11, padding: '10px 14px', minHeight: 44, boxSizing: 'border-box', color: '#475569', cursor: 'pointer', fontSize: 12.5, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, fontFamily: FONT, flexShrink: 0, WebkitTapHighlightColor: 'transparent' }}>
+                          <MdSwapHoriz style={{ fontSize: 17 }} />
                           ফিরিয়ে আনো
                         </button>
                       )}
@@ -361,96 +469,124 @@ const BookCollectionPage = () => {
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           ))
         )}
       </div>
 
       {/* Add Book Modal */}
       {showAddModal && (
-        <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
-          <div className="modal-box" onClick={e => e.stopPropagation()}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 800, color: '#0f172a', fontFamily: "'Hind Siliguri', sans-serif" }}>নতুন বই যোগ করুন</h2>
-              <button onClick={() => setShowAddModal(false)} style={{ background: '#f1f5f9', border: 'none', borderRadius: 8, width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                <MdClose style={{ color: '#64748b', fontSize: 18 }} />
+        <div
+          style={{ position: 'fixed', inset: 0, background: 'rgba(10,22,40,0.62)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', zIndex: 1000, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', animation: 'fadeIn 0.2s ease-out', boxSizing: 'border-box' }}
+          onClick={() => setShowAddModal(false)}
+        >
+          <div
+            style={{ background: '#fff', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 520, maxHeight: '94dvh', overflowY: 'auto', animation: 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)', boxShadow: '0 24px 48px rgba(10,22,40,0.32)', boxSizing: 'border-box', minWidth: 0 }}
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Modal header */}
+            <div style={{
+              position: 'relative', overflow: 'hidden',
+              background: 'linear-gradient(120deg,#0a1628 0%,#0d1f3c 55%,#0a2e2a 130%)',
+              padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+            }}>
+              <div aria-hidden="true" style={{ position: 'absolute', top: -50, right: -30, width: 160, height: 160, borderRadius: '50%', background: 'radial-gradient(circle, rgba(16,185,129,0.22), transparent 70%)', pointerEvents: 'none' }} />
+              <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 2, background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                <span style={{ width: 42, height: 42, borderRadius: 12, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <MdBook style={{ fontSize: 21, color: '#6ee7b7' }} />
+                </span>
+                <div style={{ minWidth: 0 }}>
+                  <h2 style={{ fontSize: 17.5, fontWeight: 800, color: '#fff', fontFamily: FONT, lineHeight: 1.3 }}>নতুন বই যোগ করুন</h2>
+                  <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', fontFamily: FONT, marginTop: 1 }}>সদস্যের বই সংগ্রহে যোগ হবে</p>
+                </div>
+              </div>
+              <button type="button" className="book-btn" aria-label="বন্ধ করুন" onClick={() => setShowAddModal(false)} style={{ position: 'relative', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.16)', borderRadius: '50%', width: 38, height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff', flexShrink: 0, padding: 0, WebkitTapHighlightColor: 'transparent' }}>
+                <MdClose style={{ fontSize: 20 }} />
               </button>
             </div>
 
-            <div style={{ marginBottom: 14 }}>
-              <label style={{ fontSize: 12, fontWeight: 600, color: '#475569', fontFamily: "'Hind Siliguri', sans-serif", display: 'block', marginBottom: 6 }}>
-                ভিও নম্বর *
-              </label>
-              <select
-                style={fieldStyle}
-                value={newBook.vo_number}
-                onChange={e => setNewBook(b => ({ ...b, vo_number: e.target.value, member_name: '' }))}
-              >
-                <option value="">ভিও সিলেক্ট করুন</option>
-                {voGroups.map(v => (
-                  <option key={v.id} value={v.vo_number}>VO-{v.vo_number} {v.vo_name ? `(${v.vo_name})` : ''}</option>
-                ))}
-              </select>
-            </div>
-
-            <div style={{ marginBottom: 14 }}>
-              <label style={{ fontSize: 12, fontWeight: 600, color: '#475569', fontFamily: "'Hind Siliguri', sans-serif", display: 'block', marginBottom: 6 }}>
-                সদস্যের নাম ও ঠিকানা *
-              </label>
-              <select
-                style={fieldStyle}
-                value={newBook.member_name}
-                onChange={e => setNewBook(b => ({ ...b, member_name: e.target.value }))}
-                disabled={!newBook.vo_number}
-              >
-                <option value="">{newBook.vo_number ? 'সদস্য সিলেক্ট করুন' : 'আগে ভিও সিলেক্ট করুন'}</option>
-                {members
-                  .filter(m => String(m.vo_number) === String(newBook.vo_number))
-                  .map(m => (
-                    <option key={m.id} value={m.full_name}>
-                      {m.full_name} {m.village ? `- ${m.village}` : ''} {m.member_number ? `(#${m.member_number})` : ''}
-                    </option>
-                  ))
-                }
-              </select>
-            </div>
-
-            <div style={{ marginBottom: 14 }}>
-              <label style={{ fontSize: 12, fontWeight: 600, color: '#475569', fontFamily: "'Hind Siliguri', sans-serif", display: 'block', marginBottom: 6 }}>
-                নোট / কারণ (ঐচ্ছিক)
-              </label>
-              <input
-                type="text"
-                style={fieldStyle}
-                placeholder="কেন সংগ্রহ করা হলো?"
-                value={newBook.note}
-                onChange={e => setNewBook(b => ({ ...b, note: e.target.value }))}
-              />
-            </div>
-
-            <div style={{ marginBottom: 20 }}>
-              <label style={{ fontSize: 12, fontWeight: 600, color: '#475569', fontFamily: "'Hind Siliguri', sans-serif", display: 'block', marginBottom: 6 }}>
-                সদস্যপদ অবস্থা
-              </label>
-              <div style={{ display: 'flex', gap: 8 }}>
-                {[{ v: 'running', l: '✅ রানিং' }, { v: 'cancelled', l: '❌ বাতিল' }].map(({ v, l }) => (
-                  <button
-                    key={v}
-                    onClick={() => setNewBook(b => ({ ...b, membership_status: v }))}
-                    style={{ flex: 1, padding: '9px', borderRadius: 10, border: '1.5px solid', cursor: 'pointer', fontWeight: 700, fontSize: 13, fontFamily: "'Hind Siliguri', sans-serif", transition: 'all 0.2s', background: newBook.membership_status === v ? (v === 'running' ? '#f0fdf4' : '#fef2f2') : '#fff', color: newBook.membership_status === v ? (v === 'running' ? '#16a34a' : '#dc2626') : '#64748b', borderColor: newBook.membership_status === v ? (v === 'running' ? '#86efac' : '#fca5a5') : '#e2e8f0' }}>
-                    {l}
-                  </button>
-                ))}
+            <div style={{ padding: '20px', boxSizing: 'border-box' }}>
+              <div style={{ marginBottom: 16 }}>
+                <label style={labelStyle}>
+                  ভিও নম্বর *
+                </label>
+                <select
+                  className="book-input"
+                  value={newBook.vo_number}
+                  onChange={e => setNewBook(b => ({ ...b, vo_number: e.target.value, member_name: '' }))}
+                >
+                  <option value="">ভিও সিলেক্ট করুন</option>
+                  {voGroups.map(v => (
+                    <option key={v.id} value={v.vo_number}>VO-{v.vo_number} {v.vo_name ? `(${v.vo_name})` : ''}</option>
+                  ))}
+                </select>
               </div>
-            </div>
 
-            <button
-              onClick={handleAddBook}
-              disabled={addingBook}
-              style={{ width: '100%', padding: '13px', borderRadius: 14, border: 'none', background: 'linear-gradient(135deg,#0ea5e9,#0284c7)', color: '#fff', fontWeight: 800, cursor: addingBook ? 'not-allowed' : 'pointer', fontSize: 15, fontFamily: "'Hind Siliguri', sans-serif", opacity: addingBook ? 0.7 : 1, boxShadow: '0 4px 16px rgba(14,165,233,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-              <MdCheckCircle style={{ fontSize: 20 }} />
-              {addingBook ? 'সংরক্ষণ হচ্ছে...' : 'বই যোগ করুন'}
-            </button>
+              <div style={{ marginBottom: 16 }}>
+                <label style={labelStyle}>
+                  সদস্যের নাম ও ঠিকানা *
+                </label>
+                <select
+                  className="book-input"
+                  value={newBook.member_name}
+                  onChange={e => setNewBook(b => ({ ...b, member_name: e.target.value }))}
+                  disabled={!newBook.vo_number}
+                >
+                  <option value="">{newBook.vo_number ? 'সদস্য সিলেক্ট করুন' : 'আগে ভিও সিলেক্ট করুন'}</option>
+                  {members
+                    .filter(m => String(m.vo_number) === String(newBook.vo_number))
+                    .map(m => (
+                      <option key={m.id} value={m.full_name}>
+                        {m.full_name} {m.village ? `- ${m.village}` : ''} {m.member_number ? `(#${m.member_number})` : ''}
+                      </option>
+                    ))
+                  }
+                </select>
+              </div>
+
+              <div style={{ marginBottom: 16 }}>
+                <label style={labelStyle}>
+                  নোট / কারণ (ঐচ্ছিক)
+                </label>
+                <input
+                  type="text"
+                  className="book-input"
+                  placeholder="কেন সংগ্রহ করা হলো?"
+                  value={newBook.note}
+                  onChange={e => setNewBook(b => ({ ...b, note: e.target.value }))}
+                />
+              </div>
+
+              <div style={{ marginBottom: 20 }}>
+                <label style={labelStyle}>
+                  সদস্যপদ অবস্থা
+                </label>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  {[{ v: 'running', l: 'রানিং', Icon: MdCheckCircle }, { v: 'cancelled', l: 'বাতিল', Icon: MdCancel }].map(({ v, l, Icon }) => (
+                    <button
+                      key={v}
+                      type="button"
+                      className="book-btn"
+                      onClick={() => setNewBook(b => ({ ...b, membership_status: v }))}
+                      style={{ flex: 1, padding: '11px 10px', minHeight: 50, boxSizing: 'border-box', borderRadius: 12, border: '1.5px solid', cursor: 'pointer', fontWeight: 700, fontSize: 13.5, fontFamily: FONT, transition: 'background 0.2s ease, color 0.2s ease', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: newBook.membership_status === v ? (v === 'running' ? '#ecfdf5' : '#fef2f2') : '#fff', color: newBook.membership_status === v ? (v === 'running' ? '#047857' : '#dc2626') : '#64748b', borderColor: newBook.membership_status === v ? (v === 'running' ? '#a7f3d0' : '#fecaca') : '#dbe5f0', WebkitTapHighlightColor: 'transparent' }}>
+                      <Icon style={{ fontSize: 17 }} />
+                      {l}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="book-btn"
+                onClick={handleAddBook}
+                disabled={addingBook}
+                style={{ width: '100%', padding: '13px', minHeight: 52, boxSizing: 'border-box', borderRadius: 12, border: 'none', background: 'linear-gradient(135deg,#10b981,#059669)', color: '#fff', fontWeight: 800, cursor: addingBook ? 'not-allowed' : 'pointer', fontSize: 15, fontFamily: FONT, opacity: addingBook ? 0.7 : 1, boxShadow: '0 6px 16px rgba(5,150,105,0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, WebkitTapHighlightColor: 'transparent' }}>
+                <MdCheckCircle style={{ fontSize: 20 }} />
+                {addingBook ? 'সংরক্ষণ হচ্ছে...' : 'বই যোগ করুন'}
+              </button>
+            </div>
           </div>
         </div>
       )}
