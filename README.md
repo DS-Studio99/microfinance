@@ -166,6 +166,29 @@ supabase/
   archive/      ঐতিহাসিক SQL, চালানোর জন্য নয়
 ```
 
+## Development: lint, test ও build
+
+পরিবর্তনের পর merge-এর আগে local-এ এই তিনটি চালান:
+
+```bash
+npm run lint   # code মান যাচাই (0 error থাকতে হবে)
+npm test       # Vitest: Dhaka তারিখ, কিস্তির হিসাব, backup যাচাই
+npm run build  # production build
+```
+
+GitHub Actions CI প্রতিটি push ও pull request-এ একই তিনটি
+নিজে নিজে চালায় (`.github/workflows/ci.yml`)। CI লাল হলে
+merge করবেন না — আগে কারণ ঠিক করুন।
+
+### Commit message নিয়ম
+
+Commit message অর্থবহ হবে, যাতে পরে দেখে বোঝা যায় কী বদলেছে।
+"Auto update"-এর মতো অস্পষ্ট নাম ব্যবহার করবেন না।
+
+- ভালো: `Step 5: code quality — lint to zero, shared kisti report`
+- ভালো: `Fix current-year kisti filter to use Asia/Dhaka year`
+- খারাপ: `Auto update`, `update`, `fix`
+
 ## নিরাপত্তা নোট
 
 - Public signup বন্ধ রাখুন; নতুন user শুধু admin তৈরি করবে।
