@@ -39,7 +39,7 @@ const AiAssistant = () => {
   const [input, setInput] = useState('')
   const [listening, setListening] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [voiceReply, setVoiceReply] = useState(true)
+  const [voiceReply, setVoiceReply] = useState(false)
   const [pendingPaid, setPendingPaid] = useState(null)
   const [download, setDownload] = useState(null) // {stage, pct}
   const abortRef = useRef(null)
@@ -75,7 +75,7 @@ const AiAssistant = () => {
     try {
       const { data, error } = await supabase
         .from('members')
-        .select('id, full_name, member_number, vo_number, loan_amount, extra_amount, is_due, is_late_payer, is_confirmed, loan_payment_date, expected_payment_date, loan_cleared_date, last_paid_date, village, phone')
+        .select('id, full_name, member_number, vo_number, loan_amount, extra_amount, is_due, is_late_payer, is_confirmed, loan_payment_date, expected_payment_date, loan_cleared_date, last_paid_date, village, phone_number')
       if (error) throw error
       membersRef.current = data || []
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), members: membersRef.current })) } catch { /* ignore */ }
