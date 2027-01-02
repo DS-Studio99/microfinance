@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useDashboardStats, useVOGroups } from '../hooks/useVOGroups'
-import { useAuthStore } from '../store/authStore'
+import { useDashboardStats } from '../hooks/useVOGroups'
 import {
   MdPeople, MdGroups, MdToday, MdWarning, MdEvent,
   MdArrowForward, MdRefresh, MdDashboard, MdPendingActions,
@@ -17,7 +16,7 @@ import { bengaliDigits, currentYearDhaka, dhakaHour, DHAKA_TIME_ZONE } from '../
 const Counter = ({ target, loading }) => {
   const [count, setCount] = useState(0)
   useEffect(() => {
-    if (loading) { setCount(0); return }
+    if (loading) return
     let cur = 0
     const step = Math.max(1, Math.ceil(target / 28))
     const id = setInterval(() => {
@@ -154,9 +153,6 @@ const QuickCard = ({ icon: Icon, title, subtitle, count, color, onClick, loading
 const DashboardPage = () => {
   const navigate = useNavigate()
   const { stats, loading, fetchStats } = useDashboardStats()
-  const { voGroups } = useVOGroups()
-  const { user } = useAuthStore()
-  const [selectedKistiCategory, setSelectedKistiCategory] = useState(null)
 
   const hour = dhakaHour()
   const greeting = hour < 12 ? 'শুভ সকাল' : hour < 17 ? 'শুভ বিকেল' : 'শুভ সন্ধ্যা'

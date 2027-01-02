@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo } from 'react'
 import { MdCalculate, MdRestartAlt, MdOutlinePayments, MdSave, MdDeleteOutline } from 'react-icons/md'
 import toast from 'react-hot-toast'
 
@@ -19,19 +19,19 @@ const CashCalculator = () => {
     if (saved) {
       try {
         return JSON.parse(saved)
-      } catch (e) {}
+      } catch {
+        // নষ্ট saved data — খালি হিসাব থেকে শুরু
+      }
     }
     return denominations.reduce((acc, curr) => ({ ...acc, [curr.value]: '' }), {})
   })
 
   const totals = useMemo(() => {
-    let grandTotal = 0
     const details = denominations.map(d => {
       const count = parseInt(counts[d.value]) || 0
-      const total = count * d.value
-      grandTotal += total
-      return { ...d, count, total }
+      return { ...d, count, total: count * d.value }
     })
+    const grandTotal = details.reduce((sum, d) => sum + d.total, 0)
     return { details, grandTotal }
   }, [counts])
 

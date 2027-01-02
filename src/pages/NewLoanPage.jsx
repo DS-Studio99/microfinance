@@ -34,19 +34,20 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmText,
   )
 }
 
+const DetailItem = ({ label, value, icon: Icon }) => (
+  <div style={{ background: '#f8fafc', borderRadius: 10, padding: '8px 12px' }}>
+    <p style={{ fontSize: 10, color: '#94a3b8', fontFamily: "'Hind Siliguri', sans-serif", margin: '0 0 2px', display: 'flex', alignItems: 'center', gap: 4 }}>
+      {Icon && <Icon style={{ fontSize: 11 }} />} {label}
+    </p>
+    <p style={{ fontSize: 13, fontWeight: 700, color: '#334155', fontFamily: "'Hind Siliguri', sans-serif", margin: 0 }}>{value || '--'}</p>
+  </div>
+)
+
 const LoanCard = ({ loan, onEdit, onDelete, onComplete, canEdit, canDelete }) => {
   const [expanded, setExpanded] = useState(false)
   const isPending = loan.status === 'pending'
   const date = new Date(loan.created_at).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric', timeZone: DHAKA_TIME_ZONE })
 
-  const DetailItem = ({ label, value, icon: Icon }) => (
-    <div style={{ background: '#f8fafc', borderRadius: 10, padding: '8px 12px' }}>
-      <p style={{ fontSize: 10, color: '#94a3b8', fontFamily: "'Hind Siliguri', sans-serif", margin: '0 0 2px', display: 'flex', alignItems: 'center', gap: 4 }}>
-        {Icon && <Icon style={{ fontSize: 11 }} />} {label}
-      </p>
-      <p style={{ fontSize: 13, fontWeight: 700, color: '#334155', fontFamily: "'Hind Siliguri', sans-serif", margin: 0 }}>{value || '--'}</p>
-    </div>
-  )
 
   return (
     <div style={{
@@ -222,7 +223,7 @@ const NewLoanPage = () => {
       toast.success('আবেদনটি মুছে ফেলা হয়েছে')
       setConfirmDelete(null)
       fetchLoans()
-    } catch (err) {
+    } catch {
       toast.error('মুছে ফেলতে ব্যর্থ')
     } finally {
       setActionLoading(false)
@@ -241,7 +242,7 @@ const NewLoanPage = () => {
       toast.success('আবেদনটি কমপ্লিট হিস্ট্রিতে পাঠানো হয়েছে')
       setConfirmComplete(null)
       fetchLoans()
-    } catch (err) {
+    } catch {
       toast.error('আপডেট ব্যর্থ')
     } finally {
       setActionLoading(false)
