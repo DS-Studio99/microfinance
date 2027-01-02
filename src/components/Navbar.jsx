@@ -1,20 +1,40 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
+import BrandEmblem from './BrandEmblem'
 import {
   MdDashboard, MdPeople, MdGroups, MdLogout,
-  MdClose, MdSettings, MdAccountCircle,
-  MdKeyboardArrowRight
+  MdClose, MdSettings, MdKeyboardArrowRight,
 } from 'react-icons/md'
 
-const navItems = [
-  { to: '/dashboard', icon: MdDashboard, label: 'ড্যাশবোর্ড', desc: 'Overview' },
-  { to: '/members',   icon: MdPeople,    label: 'সকল সদস্য', desc: 'Members' },
-  { to: '/vo-list',   icon: MdGroups,    label: 'ভিও তালিকা', desc: 'VO List' },
-  { to: '/settings',  icon: MdSettings,  label: 'সেটিংস', desc: 'Settings' },
+/**
+ * Navigation sidebar — professional navy/emerald redesign matching the
+ * splash/login identity. Same routes, labels, open/close and logout
+ * behavior as before; visual layer only.
+ * NOTE: all spacing is inline style — the unlayered global reset in
+ * index.css silently kills Tailwind padding/margin utilities.
+ */
+
+const NAV_GROUPS = [
+  {
+    label: 'প্রধান মেনু',
+    items: [
+      { to: '/dashboard', icon: MdDashboard, label: 'ড্যাশবোর্ড', desc: 'Overview' },
+      { to: '/members', icon: MdPeople, label: 'সকল সদস্য', desc: 'Members' },
+      { to: '/vo-list', icon: MdGroups, label: 'ভিও তালিকা', desc: 'VO List' },
+    ],
+  },
+  {
+    label: 'সিস্টেম',
+    items: [
+      { to: '/settings', icon: MdSettings, label: 'সেটিংস', desc: 'Settings' },
+    ],
+  },
 ]
 
-const NavItem = ({ to, icon: Icon, label, desc, onClick }) => {
+const FONT = "'Hind Siliguri', 'Inter', sans-serif"
+
+const NavItem = ({ to, icon: Icon, label, desc, onClick, index, isOpen }) => {
   const [hovered, setHovered] = useState(false)
 
   return (
@@ -23,88 +43,98 @@ const NavItem = ({ to, icon: Icon, label, desc, onClick }) => {
       onClick={onClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      className="sidebar-nav-item"
       style={({ isActive }) => ({
-        display: 'flex', alignItems: 'center', gap: 14,
-        padding: '0.85rem 1rem',
-        borderRadius: 16,
-        fontFamily: "'Hind Siliguri', sans-serif",
-        fontSize: 14, fontWeight: isActive ? 700 : 500,
+        display: 'flex', alignItems: 'center', gap: 12,
+        minHeight: 52,
+        padding: '7px 12px 7px 10px',
+        marginBottom: 6,
+        borderRadius: 14,
+        fontFamily: FONT,
+        fontSize: 15, fontWeight: isActive ? 700 : 500,
         position: 'relative',
         textDecoration: 'none',
-        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-        color: isActive ? '#fff' : hovered ? '#c7d2fe' : 'rgba(203, 213, 225, 0.7)',
+        color: isActive ? '#ffffff' : hovered ? '#e2e8f0' : 'rgba(203,213,225,0.78)',
         background: isActive
-          ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(139, 92, 246, 0.2))'
+          ? 'linear-gradient(90deg, rgba(16,185,129,0.22), rgba(16,185,129,0.07) 70%, transparent)'
           : hovered
-            ? 'rgba(99, 102, 241, 0.08)'
+            ? 'rgba(148,197,184,0.07)'
             : 'transparent',
         border: isActive
-          ? '1px solid rgba(99, 102, 241, 0.3)'
+          ? '1px solid rgba(52,211,153,0.28)'
           : '1px solid transparent',
-        boxShadow: isActive ? '0 4px 20px rgba(99, 102, 241, 0.15), inset 0 1px 0 rgba(255,255,255,0.05)' : 'none',
-        marginBottom: 4,
-        backdropFilter: isActive ? 'blur(10px)' : 'none',
+        boxShadow: isActive
+          ? 'inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 22px rgba(2,12,24,0.35)'
+          : 'none',
+        transform: hovered && !isActive ? 'translateX(3px)' : 'translateX(0)',
+        transition: 'background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease',
+        animation: isOpen ? `sidebarItemIn 0.45s cubic-bezier(0.22,1,0.36,1) ${0.06 + index * 0.055}s both` : 'none',
       })}
     >
       {({ isActive }) => (
         <>
-          {/* Icon wrapper */}
-          <div style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            width: 36, height: 36, borderRadius: 12,
-            background: isActive
-              ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.4), rgba(139, 92, 246, 0.3))'
-              : hovered
-                ? 'rgba(99, 102, 241, 0.12)'
-                : 'rgba(148, 163, 184, 0.08)',
-            border: isActive ? '1px solid rgba(139, 92, 246, 0.3)' : '1px solid transparent',
-            transition: 'all 0.3s ease',
-            boxShadow: isActive ? '0 2px 8px rgba(99, 102, 241, 0.2)' : 'none',
-          }}>
-            <Icon style={{
-              fontSize: 18,
-              color: isActive ? '#a5b4fc' : hovered ? '#818cf8' : 'rgba(148, 163, 184, 0.6)',
-              transition: 'color 0.3s ease',
-            }} />
-          </div>
-          
-          <div style={{ flex: 1 }}>
-            <span style={{
-              display: 'block',
-              letterSpacing: 0.3,
-              lineHeight: 1.2,
-            }}>{label}</span>
-            {isActive && (
-              <span style={{
-                display: 'block',
-                fontSize: 10,
-                color: 'rgba(165, 180, 252, 0.6)',
-                fontFamily: "'Inter', sans-serif",
-                fontWeight: 500,
-                letterSpacing: '0.05em',
-                textTransform: 'uppercase',
-                marginTop: 1,
-              }}>{desc}</span>
-            )}
-          </div>
+          {/* left active indicator */}
+          <span
+            aria-hidden="true"
+            style={{
+              position: 'absolute', left: -1, top: '22%', bottom: '22%', width: 3,
+              borderRadius: 3,
+              background: 'linear-gradient(180deg, #6ee7b7, #059669)',
+              boxShadow: '0 0 10px rgba(52,211,153,0.65)',
+              opacity: isActive ? 1 : 0,
+              transition: 'opacity 0.25s ease',
+            }}
+          />
+          {/* icon tile */}
+          <span
+            style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              width: 38, height: 38, borderRadius: 11, flexShrink: 0,
+              background: isActive
+                ? 'linear-gradient(145deg, #10b981, #047857)'
+                : hovered
+                  ? 'rgba(52,211,153,0.14)'
+                  : 'rgba(148,197,184,0.08)',
+              border: isActive
+                ? '1px solid rgba(110,231,183,0.45)'
+                : '1px solid rgba(148,197,184,0.12)',
+              boxShadow: isActive ? '0 6px 16px rgba(16,185,129,0.35)' : 'none',
+              transition: 'all 0.25s ease',
+            }}
+          >
+            <Icon
+              style={{
+                fontSize: 19,
+                color: isActive ? '#ffffff' : hovered ? '#6ee7b7' : 'rgba(148,197,184,0.75)',
+                transition: 'color 0.25s ease',
+              }}
+            />
+          </span>
 
-          {/* Active indicator */}
-          {isActive && (
-            <div style={{
-              width: 4, height: 20, borderRadius: 4,
-              background: 'linear-gradient(180deg, #818cf8, #6366f1)',
-              boxShadow: '0 0 8px rgba(99, 102, 241, 0.5)',
-              position: 'absolute', right: 8,
-            }} />
-          )}
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', lineHeight: 1.25 }}>{label}</span>
+            <span
+              style={{
+                display: 'block', fontSize: 10, marginTop: 1,
+                fontFamily: "'Inter', sans-serif", fontWeight: 600,
+                letterSpacing: '0.14em', textTransform: 'uppercase',
+                color: isActive ? 'rgba(110,231,183,0.85)' : 'rgba(148,163,184,0.45)',
+              }}
+            >
+              {desc}
+            </span>
+          </span>
 
-          {/* Hover arrow */}
-          {!isActive && hovered && (
-            <MdKeyboardArrowRight style={{
-              fontSize: 16, color: 'rgba(148, 163, 184, 0.5)',
-              position: 'absolute', right: 12,
-            }} />
-          )}
+          <MdKeyboardArrowRight
+            aria-hidden="true"
+            style={{
+              fontSize: 18, flexShrink: 0,
+              color: isActive ? '#6ee7b7' : 'rgba(148,163,184,0.45)',
+              opacity: isActive || hovered ? 1 : 0,
+              transform: hovered ? 'translateX(2px)' : 'translateX(0)',
+              transition: 'all 0.25s ease',
+            }}
+          />
         </>
       )}
     </NavLink>
@@ -112,9 +142,10 @@ const NavItem = ({ to, icon: Icon, label, desc, onClick }) => {
 }
 
 const Navbar = ({ isOpen, onClose }) => {
-  const { signOut, user } = useAuthStore()
+  const { signOut, user, role } = useAuthStore()
   const navigate = useNavigate()
   const [logoutHovered, setLogoutHovered] = useState(false)
+  const [closeHovered, setCloseHovered] = useState(false)
 
   const handleLogout = async () => {
     onClose()
@@ -122,258 +153,288 @@ const Navbar = ({ isOpen, onClose }) => {
     navigate('/login')
   }
 
+  useEffect(() => {
+    if (!isOpen) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isOpen, onClose])
+
+  const email = user?.email || ''
+  const initial = (email.trim()[0] || 'S').toUpperCase()
+  const roleLabel = role === 'admin' ? 'অ্যাডমিন' : role === 'staff' ? 'স্টাফ' : 'ব্যবহারকারী'
+
   return (
     <>
       <style>{`
-        @keyframes sidebarSlideIn {
-          from { transform: translateX(-100%); opacity: 0; }
-          to { transform: translateX(0); opacity: 1; }
+        @keyframes sidebarItemIn {
+          from { opacity: 0; transform: translateX(-14px); }
+          to { opacity: 1; transform: translateX(0); }
         }
-        @keyframes sidebarOrbFloat {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(10px, -15px) scale(1.1); }
+        @keyframes sidebarPulseDot {
+          0%, 100% { opacity: 0.55; }
+          50% { opacity: 1; }
         }
-        @keyframes sidebarPulse {
-          0%, 100% { opacity: 0.4; }
-          50% { opacity: 0.8; }
+        .sidebar-nav-scroll { scrollbar-width: thin; scrollbar-color: rgba(52,211,153,0.35) transparent; }
+        .sidebar-nav-scroll::-webkit-scrollbar { width: 4px; }
+        .sidebar-nav-scroll::-webkit-scrollbar-thumb { background: rgba(52,211,153,0.3); border-radius: 4px; }
+        .sidebar-nav-scroll::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-nav-item:focus-visible, .sidebar-focusable:focus-visible {
+          outline: 2px solid rgba(52,211,153,0.8); outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .sidebar-nav-item { animation: none !important; transition: none !important; }
         }
       `}</style>
-      
+
       {/* Backdrop */}
       <div
+        aria-hidden="true"
+        onClick={onClose}
         style={{
           position: 'fixed', inset: 0, zIndex: 45,
-          background: 'rgba(0, 0, 0, 0.6)',
-          backdropFilter: 'blur(12px)',
+          background: 'rgba(3,10,22,0.62)',
+          backdropFilter: 'blur(6px)',
+          WebkitBackdropFilter: 'blur(6px)',
           opacity: isOpen ? 1 : 0,
           visibility: isOpen ? 'visible' : 'hidden',
-          transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+          transition: 'opacity 0.35s ease, visibility 0.35s ease',
         }}
-        onClick={onClose}
       />
 
-      {/* Sidebar Drawer */}
+      {/* Sidebar drawer */}
       <aside
+        aria-label="প্রধান নেভিগেশন"
+        aria-hidden={!isOpen}
         style={{
-          width: 300,
-          background: 'linear-gradient(180deg, #0f0f23 0%, #131332 40%, #0d1120 100%)',
-          position: 'fixed',
-          left: isOpen ? 0 : -300,
-          top: 0, bottom: 0,
+          width: 'min(84vw, 300px)',
+          maxWidth: 300,
+          boxSizing: 'border-box',
+          background:
+            'linear-gradient(180deg, #0a1628 0%, #0b1c34 46%, #081426 100%)',
+          position: 'fixed', left: 0, top: 0, bottom: 0,
+          height: '100dvh',
           zIndex: 50,
-          display: 'flex',
-          flexDirection: 'column',
-          transition: 'left 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)',
-          boxShadow: isOpen ? '20px 0 80px rgba(0,0,0,0.5), 4px 0 20px rgba(99, 102, 241, 0.1)' : 'none',
-          borderRight: '1px solid rgba(99, 102, 241, 0.1)',
+          display: 'flex', flexDirection: 'column',
+          transform: isOpen ? 'translateX(0)' : 'translateX(-105%)',
+          transition: 'transform 0.42s cubic-bezier(0.22,1,0.36,1)',
+          boxShadow: isOpen
+            ? '24px 0 70px rgba(2,10,24,0.55), 2px 0 18px rgba(16,185,129,0.08)'
+            : 'none',
+          borderRight: '1px solid rgba(148,197,184,0.14)',
           overflow: 'hidden',
+          fontFamily: FONT,
         }}
       >
-        {/* Background decorative orbs */}
-        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
+        {/* ambient glows */}
+        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
           <div style={{
-            position: 'absolute', top: -50, right: -50,
-            width: 200, height: 200,
-            background: 'radial-gradient(circle, rgba(99, 102, 241, 0.12), transparent 70%)',
-            animation: 'sidebarOrbFloat 8s ease-in-out infinite',
-            filter: 'blur(30px)',
+            position: 'absolute', top: -90, right: -70, width: 220, height: 220,
+            background: 'radial-gradient(circle, rgba(16,185,129,0.16), transparent 68%)',
+            filter: 'blur(28px)',
           }} />
           <div style={{
-            position: 'absolute', bottom: 50, left: -30,
-            width: 150, height: 150,
-            background: 'radial-gradient(circle, rgba(139, 92, 246, 0.08), transparent 70%)',
-            animation: 'sidebarOrbFloat 10s ease-in-out infinite reverse',
-            filter: 'blur(25px)',
+            position: 'absolute', bottom: -70, left: -60, width: 200, height: 200,
+            background: 'radial-gradient(circle, rgba(245,208,138,0.07), transparent 68%)',
+            filter: 'blur(26px)',
+          }} />
+          {/* fine vertical hairline sheen */}
+          <div style={{
+            position: 'absolute', top: 0, bottom: 0, right: 0, width: 1,
+            background: 'linear-gradient(180deg, transparent, rgba(245,208,138,0.35), rgba(52,211,153,0.35), transparent)',
           }} />
         </div>
 
         {/* Header */}
         <div style={{
-          padding: '1.75rem 1.5rem 1.5rem',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          position: 'relative',
-          borderBottom: '1px solid rgba(99, 102, 241, 0.08)',
+          padding: '20px 18px 16px',
+          display: 'flex', alignItems: 'center', gap: 12,
+          position: 'relative', zIndex: 1,
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, position: 'relative', zIndex: 1 }}>
-            {/* Logo */}
-            <div style={{
-              width: 44, height: 44, borderRadius: 14,
-              background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.15))',
-              border: '1px solid rgba(139, 92, 246, 0.25)',
-              backdropFilter: 'blur(10px)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              position: 'relative',
-              overflow: 'hidden',
-              boxShadow: '0 4px 16px rgba(99, 102, 241, 0.15)',
+          <BrandEmblem size={46} variant="sidebar" />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{
+              fontSize: 15.5, fontWeight: 800, lineHeight: 1.2, color: '#f8fafc',
+              fontFamily: "'Inter', sans-serif", letterSpacing: '0.06em',
+              whiteSpace: 'nowrap',
             }}>
-              <div style={{
-                position: 'absolute', inset: 0,
-                background: 'radial-gradient(circle at 30% 30%, rgba(139, 92, 246, 0.3), transparent 60%)',
-              }} />
-              <span style={{
-                position: 'relative', zIndex: 2,
-                fontFamily: "'Inter', sans-serif",
-                fontSize: 16, fontWeight: 900,
-                background: 'linear-gradient(135deg, #e0e7ff, #fff)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                letterSpacing: 1,
-              }}>SM</span>
-            </div>
-
-            <div>
-              <p style={{
-                fontSize: 16, fontWeight: 800, lineHeight: 1.2,
-                fontFamily: "'Inter', sans-serif",
-                letterSpacing: '-0.01em',
-                background: 'linear-gradient(135deg, #e0e7ff, #fff)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}>SM Brac Panel</p>
-              <p style={{
-                fontSize: 10.5,
-                fontFamily: "'Inter', sans-serif",
-                color: 'rgba(148, 163, 184, 0.5)',
-                fontWeight: 500,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                marginTop: 2,
-              }}>Management System</p>
-            </div>
+              SM <span style={{ color: '#34d399' }}>BRAC</span> PANEL
+            </p>
+            <p style={{
+              fontSize: 11.5, marginTop: 3, lineHeight: 1.3,
+              color: 'rgba(148,197,184,0.75)', fontWeight: 500,
+            }}>
+              সদস্য · ঋণ · কিস্তি ব্যবস্থাপনা
+            </p>
           </div>
-
           <button
             type="button"
             aria-label="মেনু বন্ধ করুন"
             onClick={onClose}
+            onMouseEnter={() => setCloseHovered(true)}
+            onMouseLeave={() => setCloseHovered(false)}
+            className="sidebar-focusable"
             style={{
-              width: 34, height: 34, borderRadius: 10, border: '1px solid rgba(99, 102, 241, 0.15)',
-              background: 'rgba(99, 102, 241, 0.06)',
-              color: 'rgba(148, 163, 184, 0.6)',
+              width: 36, height: 36, borderRadius: 11, flexShrink: 0,
+              border: `1px solid ${closeHovered ? 'rgba(52,211,153,0.45)' : 'rgba(148,197,184,0.18)'}`,
+              background: closeHovered ? 'rgba(16,185,129,0.14)' : 'rgba(148,197,184,0.06)',
+              color: closeHovered ? '#6ee7b7' : 'rgba(203,213,225,0.75)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              cursor: 'pointer', transition: 'all 0.2s', position: 'relative', zIndex: 1,
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.background = 'rgba(99, 102, 241, 0.15)';
-              e.currentTarget.style.color = '#a5b4fc';
-              e.currentTarget.style.borderColor = 'rgba(99, 102, 241, 0.3)';
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.background = 'rgba(99, 102, 241, 0.06)';
-              e.currentTarget.style.color = 'rgba(148, 163, 184, 0.6)';
-              e.currentTarget.style.borderColor = 'rgba(99, 102, 241, 0.15)';
+              cursor: 'pointer', transition: 'all 0.2s ease',
             }}
           >
             <MdClose style={{ fontSize: 18 }} />
           </button>
         </div>
 
-        {/* Navigation Section */}
-        <nav style={{
-          flex: 1, padding: '1.5rem 1rem', display: 'flex', flexDirection: 'column',
-          overflowY: 'auto', position: 'relative', zIndex: 1,
-        }}>
-          <p style={{
-            fontSize: 10, fontWeight: 700, letterSpacing: '0.15em',
-            textTransform: 'uppercase', padding: '0 0.5rem', marginBottom: 14,
-            color: 'rgba(148, 163, 184, 0.35)',
-            fontFamily: "'Inter', sans-serif",
-          }}>Navigation</p>
+        {/* gold hairline */}
+        <div aria-hidden="true" style={{
+          height: 1, margin: '0 18px', position: 'relative', zIndex: 1,
+          background: 'linear-gradient(90deg, transparent, rgba(245,208,138,0.45), rgba(52,211,153,0.4), transparent)',
+        }} />
 
-          {navItems.map(item => (
-            <NavItem key={item.to} {...item} onClick={onClose} />
+        {/* Navigation */}
+        <nav
+          className="sidebar-nav-scroll"
+          style={{
+            flex: 1, minHeight: 0, overflowY: 'auto',
+            padding: '16px 14px 10px',
+            position: 'relative', zIndex: 1,
+          }}
+        >
+          {NAV_GROUPS.map((group, groupIndex) => (
+            <div key={group.label} style={{ marginBottom: 14 }}>
+              <p style={{
+                fontSize: 12, fontWeight: 600, lineHeight: 1.3,
+                color: 'rgba(148,197,184,0.55)',
+                padding: '0 10px', marginBottom: 8,
+              }}>
+                {group.label}
+              </p>
+              {group.items.map((item, i) => (
+                <NavItem
+                  key={item.to}
+                  {...item}
+                  index={NAV_GROUPS.slice(0, groupIndex).reduce((n, g) => n + g.items.length, 0) + i}
+                  isOpen={isOpen}
+                  onClick={onClose}
+                />
+              ))}
+            </div>
           ))}
 
-          {/* Decorative separator */}
+          {/* system status */}
           <div style={{
-            height: 1, margin: '16px 12px',
-            background: 'linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.15), transparent)',
-          }} />
-
-          {/* Version badge */}
-          <div style={{
-            padding: '8px 14px',
-            borderRadius: 10,
-            background: 'rgba(99, 102, 241, 0.05)',
-            border: '1px solid rgba(99, 102, 241, 0.08)',
             display: 'flex', alignItems: 'center', gap: 8,
+            padding: '10px 12px', marginTop: 2,
+            borderRadius: 12,
+            background: 'rgba(16,185,129,0.06)',
+            border: '1px solid rgba(52,211,153,0.14)',
           }}>
-            <div style={{
-              width: 6, height: 6, borderRadius: '50%',
-              background: '#22c55e',
-              boxShadow: '0 0 8px rgba(34, 197, 94, 0.4)',
-              animation: 'sidebarPulse 2s ease-in-out infinite',
+            <span aria-hidden="true" style={{
+              width: 7, height: 7, borderRadius: '50%', flexShrink: 0,
+              background: '#34d399',
+              boxShadow: '0 0 9px rgba(52,211,153,0.8)',
+              animation: 'sidebarPulseDot 2.2s ease-in-out infinite',
             }} />
+            <span style={{ fontSize: 12, color: 'rgba(203,213,225,0.7)', fontWeight: 500, lineHeight: 1.3 }}>
+              সিস্টেম সচল আছে
+            </span>
             <span style={{
-              fontSize: 11, color: 'rgba(148, 163, 184, 0.4)',
-              fontFamily: "'Inter', sans-serif",
-              fontWeight: 500,
-            }}>System Active • v2.0</span>
+              marginLeft: 'auto', fontSize: 10.5, fontWeight: 600,
+              fontFamily: "'Inter', sans-serif", letterSpacing: '0.08em',
+              color: 'rgba(148,163,184,0.55)',
+            }}>
+              v2.0
+            </span>
           </div>
         </nav>
 
-        {/* User Card & Logout Footer */}
+        {/* User + logout footer */}
         <div style={{
-          padding: '1rem 1rem 1.25rem',
-          borderTop: '1px solid rgba(99, 102, 241, 0.08)',
+          padding: '14px 14px calc(16px + env(safe-area-inset-bottom, 0px))',
+          borderTop: '1px solid rgba(148,197,184,0.12)',
+          background: 'rgba(4,12,26,0.45)',
           position: 'relative', zIndex: 1,
         }}>
-          {/* User info card */}
           <div style={{
-            background: 'rgba(99, 102, 241, 0.05)',
-            border: '1px solid rgba(99, 102, 241, 0.1)',
-            borderRadius: 16, padding: '0.85rem 1rem', marginBottom: 10,
-            display: 'flex', alignItems: 'center', gap: 12,
-            backdropFilter: 'blur(10px)',
+            display: 'flex', alignItems: 'center', gap: 11,
+            padding: '10px 12px', marginBottom: 10,
+            borderRadius: 14,
+            background: 'linear-gradient(135deg, rgba(148,197,184,0.09), rgba(148,197,184,0.03))',
+            border: '1px solid rgba(148,197,184,0.14)',
           }}>
-            <div style={{
-              width: 38, height: 38, borderRadius: 12,
-              background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.15))',
-              border: '1px solid rgba(139, 92, 246, 0.2)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}>
-              <MdAccountCircle style={{ color: '#818cf8', fontSize: 22 }} />
-            </div>
+            <span
+              aria-hidden="true"
+              style={{
+                width: 40, height: 40, borderRadius: '50%', flexShrink: 0,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                background: 'linear-gradient(145deg, #10b981, #065f46)',
+                border: '1px solid rgba(110,231,183,0.5)',
+                boxShadow: '0 6px 16px rgba(16,185,129,0.3), inset 0 1px 0 rgba(255,255,255,0.25)',
+                color: '#ffffff', fontSize: 16, fontWeight: 800,
+                fontFamily: "'Inter', sans-serif",
+              }}
+            >
+              {initial}
+            </span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{
-                fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase',
-                color: 'rgba(148, 163, 184, 0.4)',
-                fontFamily: "'Inter', sans-serif", fontWeight: 600, marginBottom: 2,
-              }}>Admin</p>
-              <p style={{
-                fontSize: 12.5, color: 'rgba(203, 213, 225, 0.8)', fontWeight: 600,
+                fontSize: 13, fontWeight: 600, lineHeight: 1.3,
+                color: 'rgba(226,232,240,0.92)',
                 fontFamily: "'Inter', sans-serif",
                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-              }}>{user?.email}</p>
+              }}>
+                {email}
+              </p>
+              <span style={{
+                display: 'inline-block', marginTop: 4,
+                padding: '1px 8px', borderRadius: 999,
+                fontSize: 11, fontWeight: 600, lineHeight: 1.5,
+                color: '#6ee7b7',
+                background: 'rgba(16,185,129,0.14)',
+                border: '1px solid rgba(52,211,153,0.3)',
+              }}>
+                {roleLabel}
+              </span>
             </div>
           </div>
-          
-          {/* Logout button */}
+
           <button
             id="logout-btn"
+            type="button"
             onClick={handleLogout}
             onMouseEnter={() => setLogoutHovered(true)}
             onMouseLeave={() => setLogoutHovered(false)}
+            className="sidebar-focusable"
             style={{
-              width: '100%',
+              width: '100%', minHeight: 48,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-              padding: '0.75rem 1rem',
-              borderRadius: 14,
-              border: logoutHovered ? '1px solid rgba(239, 68, 68, 0.4)' : '1px solid rgba(239, 68, 68, 0.15)',
+              padding: '10px 16px',
+              borderRadius: 13,
+              border: `1px solid ${logoutHovered ? 'rgba(248,113,113,0.5)' : 'rgba(248,113,113,0.22)'}`,
               background: logoutHovered
-                ? 'linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.15))'
-                : 'rgba(239, 68, 68, 0.06)',
-              color: logoutHovered ? '#fca5a5' : 'rgba(239, 68, 68, 0.5)',
-              fontSize: 13, fontWeight: 700,
-              fontFamily: "'Hind Siliguri', sans-serif",
+                ? 'linear-gradient(135deg, rgba(239,68,68,0.22), rgba(185,28,28,0.14))'
+                : 'rgba(239,68,68,0.07)',
+              color: logoutHovered ? '#fca5a5' : 'rgba(252,165,165,0.85)',
+              fontSize: 14.5, fontWeight: 700, fontFamily: FONT,
               cursor: 'pointer',
-              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-              boxShadow: logoutHovered ? '0 4px 16px rgba(239, 68, 68, 0.1)' : 'none',
+              transition: 'all 0.25s ease',
+              boxShadow: logoutHovered ? '0 8px 20px rgba(239,68,68,0.16)' : 'none',
             }}
           >
-            <MdLogout style={{ fontSize: 16 }} />
+            <MdLogout style={{ fontSize: 18 }} />
             লগআউট করুন
           </button>
+
+          <p style={{
+            marginTop: 12, textAlign: 'center',
+            fontSize: 10.5, lineHeight: 1.4,
+            color: 'rgba(148,163,184,0.45)',
+            fontFamily: "'Inter', sans-serif", letterSpacing: '0.1em',
+          }}>
+            © ২০২৭ SM BRAC PANEL
+          </p>
         </div>
       </aside>
     </>
