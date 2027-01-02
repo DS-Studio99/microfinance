@@ -6,7 +6,9 @@ import toast from 'react-hot-toast'
 import BrandEmblem from '../components/BrandEmblem'
 
 /**
- * Login v3 — professional form rebuild.
+ * Login v4 — 100% mobile responsive: full page fits one viewport
+ * height (dvh-clamp scaling, compact padding), no scroll on phones.
+ * v3 professional form rebuild.
  *
  * Root cause of the broken v2 layout: index.css has an UNLAYERED global
  * reset `* { margin: 0; padding: 0 }`, which beats Tailwind v4's layered
@@ -81,9 +83,9 @@ const LoginPage = () => {
   })
   const inputStyle = {
     width: '100%',
-    height: 54,
+    height: 50,
     boxSizing: 'border-box',
-    borderRadius: 14,
+    borderRadius: 13,
     border: 'none',
     outline: 'none',
     background: 'rgba(7,13,24,0.92)',
@@ -94,10 +96,11 @@ const LoginPage = () => {
   }
   const labelStyle = {
     display: 'block',
-    fontSize: 14,
+    fontSize: 13.5,
+    lineHeight: 1.45,
     fontWeight: 600,
     color: '#cbd5e1',
-    marginBottom: 8,
+    marginBottom: 6,
   }
   const iconStyle = (field) => ({
     position: 'absolute',
@@ -121,6 +124,7 @@ const LoginPage = () => {
     <div
       className="relative flex min-h-dvh"
       style={{
+        minHeight: '100dvh',
         overflowX: 'hidden',
         background:
           'radial-gradient(900px 540px at 50% -8%, rgba(13,84,74,0.38), transparent 62%),' +
@@ -128,6 +132,14 @@ const LoginPage = () => {
           'linear-gradient(168deg, #04070f 0%, #060d1c 52%, #03060d 100%)',
       }}
     >
+      <style>{`
+        @media (max-height: 560px) {
+          .login-tagline, .login-footer, .login-eyebrow { display: none !important; }
+        }
+        @media (max-height: 470px) {
+          .login-subtitle { display: none !important; }
+        }
+      `}</style>
       {/* slow aurora + fine grid + vignette */}
       <div aria-hidden="true" className="aurora pointer-events-none absolute inset-0" />
       <div
@@ -199,16 +211,16 @@ const LoginPage = () => {
       {/* ══ RIGHT / MOBILE: login panel ══ */}
       <main
         className="relative z-10 flex w-full flex-col items-center justify-center lg:shrink-0"
-        style={{ padding: '40px 20px', boxSizing: 'border-box', minWidth: 0 }}
+        style={{ padding: 'clamp(12px, 2dvh, 18px) 16px', boxSizing: 'border-box', minWidth: 0 }}
       >
         {/* mobile brand header */}
         <div
           className="panel-in flex flex-col items-center lg:hidden"
-          style={{ animationDelay: '0.02s', marginBottom: 32 }}
+          style={{ animationDelay: '0.02s', marginBottom: 'clamp(12px, 2.2dvh, 20px)' }}
         >
-          <BrandEmblem size={88} variant="login" />
-          <h1 style={{ marginTop: 24, fontSize: 21, fontWeight: 700, textAlign: 'center' }}>{brandName}</h1>
-          <p style={{ marginTop: 10, fontSize: 14, color: '#94a3b8', textAlign: 'center' }}>
+          <BrandEmblem size="clamp(48px, 10.5dvh, 84px)" variant="login" />
+          <h1 style={{ marginTop: 'clamp(8px, 1.6dvh, 14px)', fontSize: 'clamp(18px, 5.2vw, 22px)', lineHeight: 1.25, fontWeight: 700, textAlign: 'center', whiteSpace: 'nowrap' }}>{brandName}</h1>
+          <p className="login-tagline" style={{ marginTop: 4, fontSize: 13, lineHeight: 1.5, color: '#94a3b8', textAlign: 'center' }}>
             সদস্য · ঋণ · কিস্তি — সব হিসাব এক জায়গায়
           </p>
         </div>
@@ -223,8 +235,8 @@ const LoginPage = () => {
               transformStyle: 'preserve-3d',
               transition: 'transform 0.35s cubic-bezier(0.22,1,0.36,1)',
               background: 'linear-gradient(165deg, rgba(17,29,50,0.85), rgba(8,15,28,0.90))',
-              borderRadius: 24,
-              padding: '34px 28px 30px',
+              borderRadius: 22,
+              padding: 'clamp(18px, 3dvh, 24px) clamp(18px, 5vw, 24px)',
               boxSizing: 'border-box',
               boxShadow:
                 '0 40px 90px rgba(0,0,0,0.60), 0 12px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08)',
@@ -235,7 +247,7 @@ const LoginPage = () => {
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
-                borderRadius: 24,
+                borderRadius: 22,
                 padding: 1,
                 background:
                   'linear-gradient(160deg, rgba(94,234,212,0.45), rgba(148,184,220,0.14) 38%, rgba(245,208,138,0.30) 78%, rgba(148,184,220,0.08))',
@@ -245,16 +257,18 @@ const LoginPage = () => {
               }}
             />
 
-            <div className="field-in" style={{ animationDelay: '0.16s', marginBottom: 30 }}>
+            <div className="field-in" style={{ animationDelay: '0.16s', marginBottom: 'clamp(12px, 2dvh, 18px)' }}>
               <p
+                className="login-eyebrow"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 9,
-                  fontSize: 13,
+                  gap: 8,
+                  fontSize: 12.5,
+                  lineHeight: 1.5,
                   fontWeight: 600,
                   color: 'rgba(94,234,212,0.95)',
-                  marginBottom: 12,
+                  marginBottom: 6,
                 }}
               >
                 <span
@@ -270,8 +284,8 @@ const LoginPage = () => {
                 />
                 অ্যাডমিন অ্যাকাউন্ট
               </p>
-              <h2 style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.3, color: '#f8fafc' }}>স্বাগতম</h2>
-              <p style={{ marginTop: 8, fontSize: 14.5, lineHeight: 1.6, color: '#94a3b8' }}>
+              <h2 style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.25, color: '#f8fafc' }}>স্বাগতম</h2>
+              <p className="login-subtitle" style={{ marginTop: 4, fontSize: 13.5, lineHeight: 1.45, color: '#94a3b8' }}>
                 আপনার ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন
               </p>
             </div>
@@ -282,7 +296,7 @@ const LoginPage = () => {
               onAnimationEnd={() => setShaking(false)}
               noValidate
             >
-              <div className="field-in" style={{ animationDelay: '0.26s', marginBottom: 20 }}>
+              <div className="field-in" style={{ animationDelay: '0.26s', marginBottom: 14 }}>
                 <label htmlFor="login-email" style={labelStyle}>
                   ইমেইল ঠিকানা
                 </label>
@@ -303,7 +317,7 @@ const LoginPage = () => {
                 </div>
               </div>
 
-              <div className="field-in" style={{ animationDelay: '0.36s', marginBottom: 28 }}>
+              <div className="field-in" style={{ animationDelay: '0.36s', marginBottom: 18 }}>
                 <label htmlFor="login-password" style={labelStyle}>
                   পাসওয়ার্ড
                 </label>
@@ -359,16 +373,16 @@ const LoginPage = () => {
                     position: 'relative',
                     display: 'flex',
                     width: '100%',
-                    height: 54,
+                    height: 50,
                     boxSizing: 'border-box',
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: 10,
                     overflow: 'hidden',
-                    borderRadius: 14,
+                    borderRadius: 13,
                     border: 'none',
                     cursor: loading ? 'not-allowed' : 'pointer',
-                    fontSize: 16.5,
+                    fontSize: 16,
                     fontWeight: 700,
                     fontFamily: 'inherit',
                     color: '#04120c',
@@ -407,13 +421,13 @@ const LoginPage = () => {
               className="field-in"
               style={{
                 animationDelay: '0.56s',
-                marginTop: 26,
+                marginTop: 14,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 7,
                 textAlign: 'center',
-                fontSize: 12.5,
+                fontSize: 12,
                 lineHeight: 1.5,
                 color: '#64748b',
               }}
@@ -425,8 +439,8 @@ const LoginPage = () => {
         </div>
 
         <p
-          className="panel-in"
-          style={{ animationDelay: '0.65s', marginTop: 32, fontSize: 11.5, letterSpacing: '0.22em', color: '#475569' }}
+          className="panel-in login-footer"
+          style={{ animationDelay: '0.65s', marginTop: 'clamp(10px, 1.8dvh, 16px)', fontSize: 11, lineHeight: 1.5, letterSpacing: '0.22em', color: '#475569' }}
         >
           © ২০২৭ SM BRAC PANEL
         </p>
