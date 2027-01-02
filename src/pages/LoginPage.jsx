@@ -1,483 +1,314 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { MdEmail, MdLock, MdVisibility, MdVisibilityOff, MdArrowForward } from 'react-icons/md'
 import { RiShieldCheckLine } from 'react-icons/ri'
-import { HiSparkles } from 'react-icons/hi2'
 import toast from 'react-hot-toast'
+import BrandEmblem from '../components/BrandEmblem'
 
-/* ── tiny floating particle ── */
-const Particle = ({ style }) => (
-  <div
-    style={{
-      position: 'absolute',
-      borderRadius: '50%',
-      background: 'rgba(255,255,255,0.12)',
-      animation: 'floatUp var(--dur) var(--delay) ease-in-out infinite alternate',
-      ...style,
-    }}
-  />
-)
-
+/**
+ * Login v4 — 100% mobile responsive: full page fits one viewport
+ * height (dvh-clamp scaling, compact padding), no scroll on phones.
+ * v3 professional form rebuild.
+ *
+ * Root cause of the broken v2 layout: index.css has an UNLAYERED global
+ * reset `* { margin: 0; padding: 0 }`, which beats Tailwind v4's layered
+ * utilities — every padding/margin class silently computed to 0 (card padding,
+ * input left padding, page padding all vanished on the phone).
+ * Fix here: ALL spacing on this page is inline style, which the reset
+ * cannot override. (Global fix deliberately not done: it would change
+ * the approved splash and kisti pages, which also use those utilities.)
+ *
+ * Auth logic identical: same Supabase sign-in, same Bengali error
+ * toasts, same loading / show-password behaviour.
+ */
 const LoginPage = () => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [focusedField, setFocusedField] = useState(null)
+  const [shaking, setShaking] = useState(false)
+  const cardRef = useRef(null)
+
+  /* subtle 3D tilt (fine-pointer devices only; touch stays static) */
+  const handleTilt = (e) => {
+    const el = cardRef.current
+    if (!el || !window.matchMedia('(pointer: fine)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const r = el.getBoundingClientRect()
+    const rx = -((e.clientY - r.top) / r.height - 0.5) * 4
+    const ry = ((e.clientX - r.left) / r.width - 0.5) * 5
+    el.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
+  }
+  const resetTilt = () => {
+    if (cardRef.current) cardRef.current.style.transform = 'rotateX(0deg) rotateY(0deg)'
+  }
+
+  const shake = () => {
+    setShaking(false)
+    requestAnimationFrame(() => setShaking(true))
+  }
 
   const handleLogin = async (e) => {
     e.preventDefault()
     if (!email || !password) {
       toast.error('ইমেইল এবং পাসওয়ার্ড প্রবেশ করুন')
+      shake()
       return
     }
     setLoading(true)
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) toast.error('ইমেইল বা পাসওয়ার্ড ভুল হয়েছে')
+      if (error) {
+        toast.error('ইমেইল বা পাসওয়ার্ড ভুল হয়েছে')
+        shake()
+      }
     } catch {
       toast.error('লগইন করতে সমস্যা হয়েছে')
+      shake()
     } finally {
       setLoading(false)
     }
   }
 
-  const particles = [
-    { width: 80, height: 80, top: '10%', left: '8%',  '--dur': '6s',  '--delay': '0s'   },
-    { width: 50, height: 50, top: '25%', left: '80%', '--dur': '8s',  '--delay': '1s'   },
-    { width: 35, height: 35, top: '65%', left: '15%', '--dur': '7s',  '--delay': '2s'   },
-    { width: 60, height: 60, top: '80%', left: '70%', '--dur': '9s',  '--delay': '0.5s' },
-    { width: 25, height: 25, top: '45%', left: '90%', '--dur': '5s',  '--delay': '3s'   },
-    { width: 45, height: 45, top: '5%',  left: '55%', '--dur': '10s', '--delay': '1.5s' },
-  ]
+  /* ── spacing tokens (inline: immune to the global reset) ── */
+  const fieldStyle = (field) => ({
+    position: 'relative',
+    borderRadius: 14,
+    transition: 'box-shadow 0.25s ease',
+    boxShadow:
+      focusedField === field
+        ? '0 0 0 1.5px rgba(52,211,153,0.85), 0 0 0 5px rgba(16,185,129,0.15)'
+        : '0 0 0 1px rgba(148,184,220,0.18)',
+  })
+  const inputStyle = {
+    width: '100%',
+    height: 50,
+    boxSizing: 'border-box',
+    borderRadius: 13,
+    border: 'none',
+    outline: 'none',
+    background: 'rgba(7,13,24,0.92)',
+    padding: '0 48px 0 50px',
+    fontSize: 16,
+    color: '#f1f5f9',
+    fontFamily: 'inherit',
+  }
+  const labelStyle = {
+    display: 'block',
+    fontSize: 13.5,
+    lineHeight: 1.45,
+    fontWeight: 600,
+    color: '#cbd5e1',
+    marginBottom: 6,
+  }
+  const iconStyle = (field) => ({
+    position: 'absolute',
+    left: 16,
+    top: '50%',
+    transform: 'translateY(-50%)',
+    fontSize: 20,
+    pointerEvents: 'none',
+    color: focusedField === field ? '#5eead4' : '#64748b',
+    transition: 'color 0.25s ease',
+  })
+
+  const brandName = (
+    <span style={{ letterSpacing: '0.28em', textIndent: '0.28em' }}>
+      <span style={{ color: '#5eead4' }}>SM</span>{' '}
+      <span style={{ color: '#f8fafc' }}>BRAC PANEL</span>
+    </span>
+  )
 
   return (
-    <>
-      {/* ── global keyframes injected once ── */}
+    <div
+      className="relative flex min-h-dvh"
+      style={{
+        minHeight: '100dvh',
+        overflowX: 'hidden',
+        background:
+          'radial-gradient(900px 540px at 50% -8%, rgba(13,84,74,0.38), transparent 62%),' +
+          'radial-gradient(820px 520px at 92% 108%, rgba(15,42,78,0.55), transparent 60%),' +
+          'linear-gradient(168deg, #04070f 0%, #060d1c 52%, #03060d 100%)',
+      }}
+    >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
-
-        @keyframes floatUp {
-          from { transform: translateY(0) scale(1); opacity: 0.1; }
-          to   { transform: translateY(-30px) scale(1.15); opacity: 0.25; }
+        @media (max-height: 560px) {
+          .login-tagline, .login-footer, .login-eyebrow { display: none !important; }
         }
-        @keyframes slideInLeft {
-          from { opacity: 0; transform: translateX(-40px); }
-          to   { opacity: 1; transform: translateX(0); }
-        }
-        @keyframes slideInRight {
-          from { opacity: 0; transform: translateX(40px); }
-          to   { opacity: 1; transform: translateX(0); }
-        }
-        @keyframes fadeInUp {
-          from { opacity: 0; transform: translateY(20px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes pulseRing {
-          0%   { box-shadow: 0 0 0 0 rgba(139,92,246,0.6); }
-          70%  { box-shadow: 0 0 0 18px rgba(139,92,246,0); }
-          100% { box-shadow: 0 0 0 0 rgba(139,92,246,0); }
-        }
-        @keyframes rotateSlow {
-          from { transform: rotate(0deg); }
-          to   { transform: rotate(360deg); }
-        }
-        @keyframes spinBtn {
-          to { transform: rotate(360deg); }
-        }
-
-        .login-page-root {
-          min-height: 100vh;
-          display: flex;
-          font-family: 'Hind Siliguri', sans-serif;
-          background: #07060f;
-          overflow: hidden;
-        }
-
-        /* ── LEFT PANEL ── */
-        .lp-left {
-          flex: 1;
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          padding: 3rem;
-          background: linear-gradient(145deg, #1a0533 0%, #0d0921 40%, #0a1628 100%);
-          overflow: hidden;
-          animation: slideInLeft 0.7s ease-out both;
-        }
-        .lp-left::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background:
-            radial-gradient(ellipse at 20% 30%, rgba(139,92,246,0.25) 0%, transparent 55%),
-            radial-gradient(ellipse at 80% 75%, rgba(59,130,246,0.2) 0%, transparent 55%);
-          pointer-events: none;
-        }
-
-        /* decorative ring */
-        .lp-ring {
-          position: absolute;
-          border-radius: 50%;
-          border: 1px solid rgba(139,92,246,0.2);
-        }
-        .lp-ring-1 { width: 340px; height: 340px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
-        .lp-ring-2 { width: 520px; height: 520px; top: 50%; left: 50%; transform: translate(-50%,-50%); border-color: rgba(59,130,246,0.12); }
-        .lp-ring-3 { width: 700px; height: 700px; top: 50%; left: 50%; transform: translate(-50%,-50%); border-color: rgba(139,92,246,0.07); }
-
-        /* logo badge */
-        .lp-logo {
-          position: relative;
-          width: 90px;
-          height: 90px;
-          border-radius: 28px;
-          background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin-bottom: 2rem;
-          box-shadow: 0 8px 40px rgba(139,92,246,0.5);
-          animation: pulseRing 2.5s ease-out infinite;
-          z-index: 1;
-        }
-        .lp-logo svg { width: 46px; height: 46px; color: #fff; }
-
-        .lp-brand-title {
-          font-size: 2.1rem;
-          font-weight: 700;
-          color: #fff;
-          text-align: center;
-          line-height: 1.3;
-          z-index: 1;
-          margin-bottom: 0.75rem;
-          letter-spacing: -0.3px;
-        }
-        .lp-brand-sub {
-          font-size: 1rem;
-          color: rgba(167,139,250,0.85);
-          text-align: center;
-          z-index: 1;
-          margin-bottom: 2.5rem;
-          max-width: 280px;
-          line-height: 1.7;
-        }
-
-        /* feature pills */
-        .lp-features {
-          display: flex;
-          flex-direction: column;
-          gap: 0.8rem;
-          z-index: 1;
-          width: 100%;
-          max-width: 300px;
-        }
-        .lp-feature-pill {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          background: rgba(255,255,255,0.05);
-          border: 1px solid rgba(255,255,255,0.1);
-          border-radius: 14px;
-          padding: 0.7rem 1rem;
-          backdrop-filter: blur(10px);
-          animation: fadeInUp 0.6s ease-out both;
-        }
-        .lp-feature-icon {
-          width: 34px;
-          height: 34px;
-          border-radius: 10px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-          font-size: 1rem;
-        }
-        .lp-feature-text { font-size: 0.85rem; color: rgba(226,232,240,0.85); }
-
-        .lp-bottom-badge {
-          position: absolute;
-          bottom: 1.5rem;
-          left: 50%;
-          transform: translateX(-50%);
-          font-size: 0.72rem;
-          color: rgba(139,92,246,0.6);
-          letter-spacing: 0.5px;
-          z-index: 1;
-          white-space: nowrap;
-        }
-
-        /* ── RIGHT PANEL ── */
-        .lp-right {
-          width: 480px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 2.5rem;
-          background: #0f0d1a;
-          position: relative;
-          animation: slideInRight 0.7s ease-out both;
-        }
-        @media (max-width: 820px) {
-          .lp-left { display: none; }
-          .lp-right { width: 100%; background: linear-gradient(145deg, #1a0533 0%, #0a1628 100%); }
-        }
-
-        .lp-card {
-          width: 100%;
-          max-width: 400px;
-          background: rgba(255,255,255,0.04);
-          border: 1px solid rgba(255,255,255,0.08);
-          border-radius: 28px;
-          padding: 2.5rem;
-          backdrop-filter: blur(24px);
-          box-shadow:
-            0 0 0 1px rgba(139,92,246,0.1),
-            0 30px 80px rgba(0,0,0,0.6),
-            inset 0 1px 0 rgba(255,255,255,0.06);
-        }
-
-        .lp-card-header {
-          margin-bottom: 2.2rem;
-        }
-        .lp-card-eyebrow {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          font-size: 0.75rem;
-          font-weight: 600;
-          color: #a78bfa;
-          letter-spacing: 1.5px;
-          text-transform: uppercase;
-          margin-bottom: 0.6rem;
-        }
-        .lp-eyebrow-dot {
-          width: 6px; height: 6px;
-          border-radius: 50%;
-          background: #a78bfa;
-          box-shadow: 0 0 8px #a78bfa;
-        }
-        .lp-card-title {
-          font-size: 1.8rem;
-          font-weight: 700;
-          color: #fff;
-          line-height: 1.25;
-          margin-bottom: 0.4rem;
-        }
-        .lp-card-desc {
-          font-size: 0.9rem;
-          color: rgba(148,163,184,0.8);
-          line-height: 1.6;
-        }
-
-        /* ── form elements ── */
-        .lp-field { margin-bottom: 1.3rem; }
-        .lp-label {
-          display: block;
-          font-size: 0.82rem;
-          font-weight: 600;
-          color: rgba(167,139,250,0.9);
-          margin-bottom: 0.5rem;
-          letter-spacing: 0.3px;
-        }
-        .lp-input-wrap {
-          position: relative;
-          border-radius: 14px;
-          overflow: hidden;
-          transition: box-shadow 0.25s;
-        }
-        .lp-input-wrap.focused {
-          box-shadow: 0 0 0 2px rgba(139,92,246,0.6), 0 0 20px rgba(139,92,246,0.15);
-        }
-        .lp-input-icon {
-          position: absolute;
-          left: 14px;
-          top: 50%;
-          transform: translateY(-50%);
-          color: rgba(139,92,246,0.7);
-          font-size: 1.2rem;
-          pointer-events: none;
-          transition: color 0.2s;
-        }
-        .lp-input-wrap.focused .lp-input-icon { color: #a78bfa; }
-        .lp-input {
-          width: 100%;
-          background: rgba(255,255,255,0.05);
-          border: 1px solid rgba(255,255,255,0.1);
-          border-radius: 14px;
-          padding: 0.85rem 3rem 0.85rem 2.8rem;
-          font-size: 0.92rem;
-          font-family: 'Hind Siliguri', sans-serif;
-          color: #e2e8f0;
-          outline: none;
-          transition: background 0.2s, border-color 0.2s;
-        }
-        .lp-input::placeholder { color: rgba(100,116,139,0.7); }
-        .lp-input:focus { background: rgba(255,255,255,0.08); border-color: transparent; }
-        .lp-input:disabled { opacity: 0.55; cursor: not-allowed; }
-
-        .lp-eye-btn {
-          position: absolute;
-          right: 12px;
-          top: 50%;
-          transform: translateY(-50%);
-          background: none;
-          border: none;
-          cursor: pointer;
-          color: rgba(100,116,139,0.7);
-          padding: 4px;
-          display: flex;
-          align-items: center;
-          font-size: 1.15rem;
-          transition: color 0.2s;
-        }
-        .lp-eye-btn:hover { color: #a78bfa; }
-
-        /* submit button */
-        .lp-submit {
-          width: 100%;
-          padding: 0.95rem;
-          border: none;
-          border-radius: 14px;
-          background: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%);
-          color: #fff;
-          font-size: 1rem;
-          font-weight: 700;
-          font-family: 'Hind Siliguri', sans-serif;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 0.6rem;
-          margin-top: 0.4rem;
-          box-shadow: 0 8px 30px rgba(124,58,237,0.45);
-          transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
-          position: relative;
-          overflow: hidden;
-        }
-        .lp-submit::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
-          border-radius: 14px;
-        }
-        .lp-submit:hover:not(:disabled) {
-          transform: translateY(-2px);
-          box-shadow: 0 12px 40px rgba(124,58,237,0.6);
-        }
-        .lp-submit:active:not(:disabled) { transform: translateY(0); }
-        .lp-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .lp-spinner {
-          width: 20px; height: 20px;
-          border: 2px solid rgba(255,255,255,0.4);
-          border-top-color: #fff;
-          border-radius: 50%;
-          animation: spinBtn 0.8s linear infinite;
-        }
-
-        .lp-footer-text {
-          text-align: center;
-          font-size: 0.75rem;
-          color: rgba(100,116,139,0.7);
-          margin-top: 1.5rem;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 0.4rem;
-        }
-        .lp-footer-text svg { color: #10b981; font-size: 0.95rem; }
-
-        .lp-divider {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          margin: 1.5rem 0;
-        }
-        .lp-divider-line {
-          flex: 1;
-          height: 1px;
-          background: rgba(255,255,255,0.08);
-        }
-        .lp-divider-text {
-          font-size: 0.72rem;
-          color: rgba(100,116,139,0.6);
-          white-space: nowrap;
-          letter-spacing: 0.5px;
+        @media (max-height: 470px) {
+          .login-subtitle { display: none !important; }
         }
       `}</style>
+      {/* slow aurora + fine grid + vignette */}
+      <div aria-hidden="true" className="aurora pointer-events-none absolute inset-0" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(148,184,220,0.04) 1px, transparent 1px),' +
+            'linear-gradient(90deg, rgba(148,184,220,0.04) 1px, transparent 1px)',
+          backgroundSize: '56px 56px',
+          maskImage: 'radial-gradient(ellipse 75% 65% at 50% 42%, black, transparent)',
+          WebkitMaskImage: 'radial-gradient(ellipse 75% 65% at 50% 42%, black, transparent)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{ background: 'radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(0,0,0,0.55) 100%)' }}
+      />
 
-      <div className="login-page-root">
-
-        {/* ══ LEFT PANEL ══ */}
-        <div className="lp-left">
-          {particles.map((p, i) => (
-            <Particle key={i} style={p} />
-          ))}
-
-          {/* decorative rings */}
-          <div className="lp-ring lp-ring-1" />
-          <div className="lp-ring lp-ring-2" />
-          <div className="lp-ring lp-ring-3" />
-
-          {/* logo */}
-          <div className="lp-logo">
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" />
-            </svg>
-          </div>
-
-          <h1 className="lp-brand-title">SM Brac Panel<br />সদস্য ব্যবস্থাপনা</h1>
-          <p className="lp-brand-sub">স্মার্ট ও নিরাপদ অ্যাডমিন প্যানেল — সদস্যদের সম্পূর্ণ তথ্য পরিচালনা করুন</p>
-
-          <div className="lp-features">
-            {[
-              { icon: '🏦', bg: 'rgba(139,92,246,0.2)', color: '#a78bfa', text: 'রিয়েল-টাইম ড্যাশবোর্ড' },
-              { icon: '👥', bg: 'rgba(59,130,246,0.2)',  color: '#60a5fa', text: 'VO গ্রুপ পরিচালনা' },
-              { icon: '📊', bg: 'rgba(16,185,129,0.2)',  color: '#34d399', text: 'বিস্তারিত রিপোর্ট ও পরিসংখ্যান' },
-            ].map((f, i) => (
-              <div key={i} className="lp-feature-pill" style={{ animationDelay: `${0.4 + i * 0.15}s` }}>
-                <div className="lp-feature-icon" style={{ background: f.bg }}>
-                  <span>{f.icon}</span>
-                </div>
-                <span className="lp-feature-text">{f.text}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="lp-bottom-badge">© ২০২৪ SM Brac Panel</div>
+      {/* ══ LEFT: brand statement (desktop) ══ */}
+      <section
+        className="relative z-10 hidden flex-1 flex-col justify-center lg:flex"
+        style={{ padding: '56px 72px', minWidth: 0 }}
+      >
+        <div className="panel-in" style={{ animationDelay: '0.05s' }}>
+          <BrandEmblem size={104} variant="login" />
+          <h1 style={{ marginTop: 40, fontSize: 32, fontWeight: 700, lineHeight: 1.25 }}>{brandName}</h1>
+          <span
+            aria-hidden="true"
+            style={{
+              display: 'block',
+              marginTop: 24,
+              height: 1,
+              width: 64,
+              background: 'linear-gradient(90deg, #f5d08a, transparent)',
+            }}
+          />
+          <p style={{ marginTop: 24, maxWidth: 440, fontSize: 17, lineHeight: 1.7, color: 'rgba(203,213,225,0.92)' }}>
+            সদস্য, VO গ্রুপ, ঋণ ও কিস্তির সম্পূর্ণ হিসাব —
+            নির্ভরযোগ্য ও নিরাপদ প্যানেলে।
+          </p>
         </div>
 
-        {/* ══ RIGHT PANEL ══ */}
-        <div className="lp-right">
-          <div className="lp-card">
+        <dl className="panel-in" style={{ animationDelay: '0.22s', marginTop: 48, maxWidth: 440 }}>
+          {[
+            ['সদস্য ও VO', 'সব সদস্যের তথ্য এক জায়গায়'],
+            ['ঋণ ও কিস্তি', 'আজ, আগামীকাল ও বকেয়ার হিসাব'],
+            ['রিপোর্ট ও খাতা', 'বকেয়া, লেটকারী ও কালেকশন'],
+          ].map(([k, v]) => (
+            <div
+              key={k}
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                gap: 32,
+                borderTop: '1px solid rgba(148,184,220,0.12)',
+                padding: '16px 0',
+              }}
+            >
+              <dt style={{ fontSize: 14, fontWeight: 600, color: '#f1f5f9' }}>{k}</dt>
+              <dd style={{ fontSize: 14, color: '#94a3b8', textAlign: 'right' }}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-            {/* header */}
-            <div className="lp-card-header">
-              <div className="lp-card-eyebrow">
-                <div className="lp-eyebrow-dot" />
-                অ্যাডমিন একাউন্ট
-              </div>
-              <h2 className="lp-card-title">স্বাগতম 👋</h2>
-              <p className="lp-card-desc">আপনার ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন</p>
+      {/* ══ RIGHT / MOBILE: login panel ══ */}
+      <main
+        className="relative z-10 flex w-full flex-col items-center justify-center lg:shrink-0"
+        style={{ padding: 'clamp(12px, 2dvh, 18px) 16px', boxSizing: 'border-box', minWidth: 0 }}
+      >
+        {/* mobile brand header */}
+        <div
+          className="panel-in flex flex-col items-center lg:hidden"
+          style={{ animationDelay: '0.02s', marginBottom: 'clamp(12px, 2.2dvh, 20px)' }}
+        >
+          <BrandEmblem size="clamp(48px, 10.5dvh, 84px)" variant="login" />
+          <h1 style={{ marginTop: 'clamp(8px, 1.6dvh, 14px)', fontSize: 'clamp(18px, 5.2vw, 22px)', lineHeight: 1.25, fontWeight: 700, textAlign: 'center', whiteSpace: 'nowrap' }}>{brandName}</h1>
+          <p className="login-tagline" style={{ marginTop: 4, fontSize: 13, lineHeight: 1.5, color: '#94a3b8', textAlign: 'center' }}>
+            সদস্য · ঋণ · কিস্তি — সব হিসাব এক জায়গায়
+          </p>
+        </div>
+
+        <div style={{ perspective: 1200, width: '100%', maxWidth: 420, minWidth: 0 }}>
+          <div
+            ref={cardRef}
+            onPointerMove={handleTilt}
+            onPointerLeave={resetTilt}
+            className="panel-in relative backdrop-blur-2xl"
+            style={{
+              transformStyle: 'preserve-3d',
+              transition: 'transform 0.35s cubic-bezier(0.22,1,0.36,1)',
+              background: 'linear-gradient(165deg, rgba(17,29,50,0.85), rgba(8,15,28,0.90))',
+              borderRadius: 22,
+              padding: 'clamp(18px, 3dvh, 24px) clamp(18px, 5vw, 24px)',
+              boxSizing: 'border-box',
+              boxShadow:
+                '0 40px 90px rgba(0,0,0,0.60), 0 12px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08)',
+            }}
+          >
+            {/* gradient border */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                borderRadius: 22,
+                padding: 1,
+                background:
+                  'linear-gradient(160deg, rgba(94,234,212,0.45), rgba(148,184,220,0.14) 38%, rgba(245,208,138,0.30) 78%, rgba(148,184,220,0.08))',
+                WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+                WebkitMaskComposite: 'xor',
+                maskComposite: 'exclude',
+              }}
+            />
+
+            <div className="field-in" style={{ animationDelay: '0.16s', marginBottom: 'clamp(12px, 2dvh, 18px)' }}>
+              <p
+                className="login-eyebrow"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  fontSize: 12.5,
+                  lineHeight: 1.5,
+                  fontWeight: 600,
+                  color: 'rgba(94,234,212,0.95)',
+                  marginBottom: 6,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: '50%',
+                    background: '#34d399',
+                    boxShadow: '0 0 10px rgba(52,211,153,0.9)',
+                    flexShrink: 0,
+                  }}
+                />
+                অ্যাডমিন অ্যাকাউন্ট
+              </p>
+              <h2 style={{ fontSize: 24, fontWeight: 700, lineHeight: 1.25, color: '#f8fafc' }}>স্বাগতম</h2>
+              <p className="login-subtitle" style={{ marginTop: 4, fontSize: 13.5, lineHeight: 1.45, color: '#94a3b8' }}>
+                আপনার ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন
+              </p>
             </div>
 
-            {/* form */}
-            <form onSubmit={handleLogin}>
-              {/* email */}
-              <div className="lp-field">
-                <label className="lp-label" htmlFor="login-email">ইমেইল ঠিকানা</label>
-                <div className={`lp-input-wrap ${focusedField === 'email' ? 'focused' : ''}`}>
-                  <MdEmail className="lp-input-icon" />
+            <form
+              onSubmit={handleLogin}
+              className={shaking ? 'login-shake' : undefined}
+              onAnimationEnd={() => setShaking(false)}
+              noValidate
+            >
+              <div className="field-in" style={{ animationDelay: '0.26s', marginBottom: 14 }}>
+                <label htmlFor="login-email" style={labelStyle}>
+                  ইমেইল ঠিকানা
+                </label>
+                <div style={fieldStyle('email')}>
+                  <MdEmail aria-hidden="true" style={iconStyle('email')} />
                   <input
                     id="login-email"
                     type="email"
-                    className="lp-input"
+                    style={inputStyle}
                     placeholder="উদাহরণ: admin@brac.net"
                     value={email}
-                    onChange={e => setEmail(e.target.value)}
+                    onChange={(e) => setEmail(e.target.value)}
                     onFocus={() => setFocusedField('email')}
                     onBlur={() => setFocusedField(null)}
                     disabled={loading}
@@ -486,18 +317,19 @@ const LoginPage = () => {
                 </div>
               </div>
 
-              {/* password */}
-              <div className="lp-field">
-                <label className="lp-label" htmlFor="login-password">পাসওয়ার্ড</label>
-                <div className={`lp-input-wrap ${focusedField === 'password' ? 'focused' : ''}`}>
-                  <MdLock className="lp-input-icon" />
+              <div className="field-in" style={{ animationDelay: '0.36s', marginBottom: 18 }}>
+                <label htmlFor="login-password" style={labelStyle}>
+                  পাসওয়ার্ড
+                </label>
+                <div style={fieldStyle('password')}>
+                  <MdLock aria-hidden="true" style={iconStyle('password')} />
                   <input
                     id="login-password"
                     type={showPassword ? 'text' : 'password'}
-                    className="lp-input"
+                    style={inputStyle}
                     placeholder="আপনার পাসওয়ার্ড লিখুন"
                     value={password}
-                    onChange={e => setPassword(e.target.value)}
+                    onChange={(e) => setPassword(e.target.value)}
                     onFocus={() => setFocusedField('password')}
                     onBlur={() => setFocusedField(null)}
                     disabled={loading}
@@ -505,47 +337,115 @@ const LoginPage = () => {
                   />
                   <button
                     type="button"
-                    className="lp-eye-btn"
-                    onClick={() => setShowPassword(v => !v)}
-                    tabIndex={-1}
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখান'}
+                    aria-pressed={showPassword}
+                    style={{
+                      position: 'absolute',
+                      right: 8,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: 40,
+                      height: 40,
+                      borderRadius: 10,
+                      border: 'none',
+                      background: 'transparent',
+                      cursor: 'pointer',
+                      fontSize: 20,
+                      color: '#64748b',
+                    }}
                   >
                     {showPassword ? <MdVisibilityOff /> : <MdVisibility />}
                   </button>
                 </div>
               </div>
 
-              <div className="lp-divider">
-                <div className="lp-divider-line" />
-                <span className="lp-divider-text">নিরাপদ সংযোগ</span>
-                <div className="lp-divider-line" />
+              <div className="field-in" style={{ animationDelay: '0.46s' }}>
+                <button
+                  id="login-btn"
+                  type="submit"
+                  disabled={loading}
+                  className="group"
+                  style={{
+                    position: 'relative',
+                    display: 'flex',
+                    width: '100%',
+                    height: 50,
+                    boxSizing: 'border-box',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 10,
+                    overflow: 'hidden',
+                    borderRadius: 13,
+                    border: 'none',
+                    cursor: loading ? 'not-allowed' : 'pointer',
+                    fontSize: 16,
+                    fontWeight: 700,
+                    fontFamily: 'inherit',
+                    color: '#04120c',
+                    opacity: loading ? 0.65 : 1,
+                    background: 'linear-gradient(120deg, #5eead4 0%, #34d399 42%, #059669 100%)',
+                    boxShadow:
+                      '0 16px 38px rgba(16,185,129,0.32), inset 0 1px 0 rgba(255,255,255,0.35)',
+                  }}
+                >
+                  {loading ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="animate-spin"
+                        style={{
+                          width: 20,
+                          height: 20,
+                          borderRadius: '50%',
+                          border: '2px solid rgba(4,18,12,0.30)',
+                          borderTopColor: '#04120c',
+                        }}
+                      />
+                      লগইন হচ্ছে...
+                    </>
+                  ) : (
+                    <>
+                      লগইন করুন
+                      <MdArrowForward aria-hidden="true" style={{ fontSize: 19 }} />
+                    </>
+                  )}
+                </button>
               </div>
-
-              {/* submit */}
-              <button id="login-btn" type="submit" className="lp-submit" disabled={loading}>
-                {loading ? (
-                  <>
-                    <div className="lp-spinner" />
-                    লগইন হচ্ছে...
-                  </>
-                ) : (
-                  <>
-                    লগইন করুন
-                    <MdArrowForward style={{ fontSize: '1.1rem' }} />
-                  </>
-                )}
-              </button>
             </form>
 
-            {/* footer */}
-            <div className="lp-footer-text">
-              <RiShieldCheckLine />
-              শুধুমাত্র অনুমোদিত অ্যাডমিনের জন্য
-            </div>
+            <p
+              className="field-in"
+              style={{
+                animationDelay: '0.56s',
+                marginTop: 14,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 7,
+                textAlign: 'center',
+                fontSize: 12,
+                lineHeight: 1.5,
+                color: '#64748b',
+              }}
+            >
+              <RiShieldCheckLine aria-hidden="true" style={{ fontSize: 16, color: 'rgba(52,211,153,0.9)', flexShrink: 0 }} />
+              নিরাপদ লগইন · শুধুমাত্র অনুমোদিত অ্যাডমিনের জন্য
+            </p>
           </div>
         </div>
 
-      </div>
-    </>
+        <p
+          className="panel-in login-footer"
+          style={{ animationDelay: '0.65s', marginTop: 'clamp(10px, 1.8dvh, 16px)', fontSize: 11, lineHeight: 1.5, letterSpacing: '0.22em', color: '#475569' }}
+        >
+          © ২০২৭ SM BRAC PANEL
+        </p>
+      </main>
+    </div>
   )
 }
 
