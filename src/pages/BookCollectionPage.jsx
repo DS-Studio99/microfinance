@@ -98,7 +98,7 @@ const BookCollectionPage = () => {
       if (error) throw error
       toast.success('আমার কাছে আছে তালিকায় ফিরিয়ে আনা হয়েছে!')
       fetchData()
-    } catch (err) {
+    } catch {
       toast.error('আপডেট করতে ব্যর্থ হয়েছে')
     }
   }
@@ -112,7 +112,7 @@ const BookCollectionPage = () => {
       if (error) throw error
       toast.success('সদস্যপদ আপডেট হয়েছে')
       fetchData()
-    } catch (err) {
+    } catch {
       toast.error('আপডেট করতে ব্যর্থ হয়েছে')
     }
   }
@@ -123,7 +123,7 @@ const BookCollectionPage = () => {
       if (error) throw error
       setBooks(prev => prev.map(b => b.id === bookId ? { ...b, note } : b))
       toast.success('নোট সেভ হয়েছে')
-    } catch (err) {
+    } catch {
       toast.error('নোট সেভ করতে ব্যর্থ')
     }
   }

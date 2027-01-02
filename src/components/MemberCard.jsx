@@ -7,41 +7,8 @@ import {
 } from 'react-icons/md'
 import { RiWhatsappFill } from 'react-icons/ri'
 import { useAuthStore, canEditRow, canDeleteRow } from '../store/authStore'
-import { todayDhaka, DHAKA_TIME_ZONE } from '../lib/date'
-
-// ─────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────
-export const formatAddress = (m) => m.village || ''
-
-export const formatMoney = (amount) => {
-  if (!amount) return '—'
-  return new Intl.NumberFormat('bn-BD').format(amount) + ' ৳'
-}
-
-export const formatDate = (dateStr) => {
-  if (!dateStr) return '—'
-  return new Date(dateStr).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric', timeZone: DHAKA_TIME_ZONE })
-}
-
-export const getDaysOverdue = (date) => {
-  if (!date) return null
-  // Asia/Dhaka ক্যালেন্ডার-তারিখ ধরে দিনের পার্থক্য (রাত ১২টার পরেও ঠিক থাকে)
-  const toDayNumber = (dateStr) => {
-    const [y, m, d] = String(dateStr).split('T')[0].split('-').map(Number)
-    return Math.floor(Date.UTC(y, m - 1, d) / 86400000)
-  }
-  const diff = toDayNumber(todayDhaka()) - toDayNumber(date)
-  return diff > 0 ? diff : null
-}
-
-const getSeverity = (days) => {
-  if (!days) return null
-  if (days >= 90) return { bg: '#dc2626', pill: '#7f1d1d', label: 'অতি জরুরি' }
-  if (days >= 30) return { bg: '#dc2626', pill: '#b91c1c', label: 'গুরুতর' }
-  if (days >= 7) return { bg: '#ea580c', pill: '#c2410c', label: 'মনোযোগ দিন' }
-  return { bg: '#d97706', pill: '#b45309', label: 'সামান্য' }
-}
+import { todayDhaka } from '../lib/date'
+import { formatAddress, formatDate, formatMoney, getDaysOverdue } from '../lib/memberFormat'
 
 const intlPhone = (phone) => {
   if (!phone) return ''
@@ -231,7 +198,6 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleDue, onToggleCalled, onM
   const today = todayDhaka()
   const isToday = member.loan_payment_date === today
   const daysOverdue = getDaysOverdue(member.loan_payment_date)
-  const sev = daysOverdue ? getSeverity(daysOverdue) : null
   const hasExtraAmount = member.extra_amount && parseFloat(member.extra_amount) > 0
   const hasClearedDate = !!member.loan_cleared_date
   const hasExpectedDate = !!member.expected_payment_date

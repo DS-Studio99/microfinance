@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import {
   MdClose, MdPerson, MdPhone, MdAttachMoney, MdWarning,
   MdLocationOn, MdEventAvailable, MdCurrencyExchange, MdSchedule,
@@ -68,41 +68,34 @@ const ToggleRow = ({ label, icon: Icon, color, checked, onChange, id }) => (
 )
 
 // ── Main ───────────────────────────────────────────────
-const MemberFormModal = ({ isOpen, onClose, onSubmit, editData, voGroups, defaultVONumber }) => {
-  const [form, setForm] = useState(defaultForm)
+// form-এর প্রাথমিক মান editData থেকে সরাসরি নেওয়া হয়; modal খুললে/
+// সদস্য বদলালে key বদলে নতুন করে mount হয় (effect-এ setState নয়)
+const initialForm = (editData, defaultVONumber) => editData ? {
+  full_name: editData.full_name || '',
+  father_name: editData.father_name || '',
+  member_number: editData.member_number || '',
+  village: editData.village || '',
+  phone_number: editData.phone_number || '',
+  phone_number_2: editData.phone_number_2 || '',
+  phone_number_3: editData.phone_number_3 || '',
+  vo_number: editData.vo_number || '',
+  loan_amount: editData.loan_amount || '',
+  is_due: editData.is_due || false,
+  is_called: editData.is_called || false,
+  loan_payment_date: editData.loan_payment_date || '',
+  loan_disbursement_date: editData.loan_disbursement_date || '',
+  expected_payment_date: editData.expected_payment_date || '',
+  extra_amount: editData.extra_amount || '',
+  extra_amount_date: editData.extra_amount_date || '',
+  extra_amount_note: editData.extra_amount_note || '',
+  is_late_payer: editData.is_late_payer || false,
+} : { ...defaultForm, vo_number: defaultVONumber || '' }
+
+const MemberForm = ({ onClose, onSubmit, editData, voGroups, defaultVONumber }) => {
+  const [form, setForm] = useState(() => initialForm(editData, defaultVONumber))
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
   const isEdit = !!editData
-
-  useEffect(() => {
-    if (editData) {
-      setForm({
-        full_name: editData.full_name || '',
-        father_name: editData.father_name || '',
-        member_number: editData.member_number || '',
-        village: editData.village || '',
-        phone_number: editData.phone_number || '',
-        phone_number_2: editData.phone_number_2 || '',
-        phone_number_3: editData.phone_number_3 || '',
-        vo_number: editData.vo_number || '',
-        loan_amount: editData.loan_amount || '',
-        is_due: editData.is_due || false,
-        is_called: editData.is_called || false,
-        loan_payment_date: editData.loan_payment_date || '',
-        loan_disbursement_date: editData.loan_disbursement_date || '',
-        expected_payment_date: editData.expected_payment_date || '',
-        extra_amount: editData.extra_amount || '',
-        extra_amount_date: editData.extra_amount_date || '',
-        extra_amount_note: editData.extra_amount_note || '',
-        is_late_payer: editData.is_late_payer || false,
-      })
-    } else {
-      setForm({ ...defaultForm, vo_number: defaultVONumber || '' })
-    }
-    setErrors({})
-  }, [editData, isOpen, defaultVONumber])
-
-  if (!isOpen) return null
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
@@ -342,6 +335,18 @@ const MemberFormModal = ({ isOpen, onClose, onSubmit, editData, voGroups, defaul
         </div>
       </div>
     </div>
+  )
+}
+
+const MemberFormModal = ({ isOpen, editData, defaultVONumber, ...rest }) => {
+  if (!isOpen) return null
+  return (
+    <MemberForm
+      key={editData?.id ?? `new-${defaultVONumber || ''}`}
+      editData={editData}
+      defaultVONumber={defaultVONumber}
+      {...rest}
+    />
   )
 }
 

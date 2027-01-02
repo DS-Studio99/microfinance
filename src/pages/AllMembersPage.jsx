@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react'
+import React, { useState, useMemo } from 'react'
 import { useMembers } from '../hooks/useMembers'
 import { useVOGroups } from '../hooks/useVOGroups'
 // Note: useState is used directly for showFilters state
@@ -16,7 +16,12 @@ const AllMembersPage = () => {
   const [filterDue, setFilterDue] = useState('')
   const [filterCalled, setFilterCalled] = useState('')
   const [showFilters, setShowFilters] = useState(false)
-  const [visibleCount, setVisibleCount] = useState(60)
+  // filter বদলালে প্রথম ৬০টিতে ফিরে যাওয়া (effect ছাড়া, render-এর সময় adjust)
+  const filterKey = [searchQuery, filterVO, filterDue, filterCalled].join('|')
+  const [visible, setVisible] = useState({ key: filterKey, count: 60 })
+  if (visible.key !== filterKey) setVisible({ key: filterKey, count: 60 })
+  const visibleCount = visible.count
+  const showMore = () => setVisible(v => ({ ...v, count: v.count + 60 }))
 
   const [showAddModal, setShowAddModal] = useState(false)
   const [editMember, setEditMember] = useState(null)
@@ -36,8 +41,6 @@ const AllMembersPage = () => {
       return matchSearch && matchVO && matchDue && matchCalled
     })
   }, [members, searchQuery, filterVO, filterDue, filterCalled, disabledVoNumbers])
-
-  useEffect(() => { setVisibleCount(60) }, [searchQuery, filterVO, filterDue, filterCalled])
 
   const visibleMembers = filteredMembers.slice(0, visibleCount)
 
@@ -240,7 +243,7 @@ const AllMembersPage = () => {
             <button
               type="button"
               className="btn-ghost"
-              onClick={() => setVisibleCount(count => count + 60)}
+              onClick={showMore}
               style={{ padding: '0.7rem 1.2rem' }}
             >
               আরো দেখান ({Math.min(visibleCount, filteredMembers.length)} / {filteredMembers.length})

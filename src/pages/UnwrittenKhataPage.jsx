@@ -6,7 +6,7 @@ import { DHAKA_TIME_ZONE } from '../lib/date'
 
 const UnwrittenKhataPage = () => {
   const navigate = useNavigate()
-  const { unwrittenKhata, unwrittenKhataByVO, unwrittenKhataCount, loading, updateKhataStatus } = useCollections()
+  const { unwrittenKhataByVO, unwrittenKhataCount, loading, updateKhataStatus } = useCollections()
   const [expandedVO, setExpandedVO] = useState(null)
 
   const voNumbers = Object.keys(unwrittenKhataByVO).sort((a, b) => Number(a) - Number(b))

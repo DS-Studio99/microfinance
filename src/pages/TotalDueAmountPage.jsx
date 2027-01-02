@@ -10,7 +10,6 @@ const TotalDueAmountPage = () => {
   const [voGroups, setVoGroups] = useState([])
   const [loading, setLoading] = useState(true)
   const [selectedVO, setSelectedVO] = useState('all')
-  const [totalDueAmount, setTotalDueAmount] = useState(0)
 
   const fetchData = useCallback(async () => {
     setLoading(true)
@@ -31,9 +30,7 @@ const TotalDueAmountPage = () => {
       if (voRes.error) throw voRes.error
 
       const members = membersRes.data || []
-      const total = members.reduce((sum, m) => sum + (m.extra_amount || 0), 0)
       setDueMembers(members)
-      setTotalDueAmount(total)
       setVoGroups(voRes.data || [])
     } catch (err) {
       toast.error('তথ্য লোড করতে ব্যর্থ হয়েছে')

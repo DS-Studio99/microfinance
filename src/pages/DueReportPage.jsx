@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useVOGroups } from '../hooks/useVOGroups'
-import { getDaysOverdue, formatDate, formatMoney } from '../components/MemberCard'
+import { getDaysOverdue, formatDate, formatMoney } from '../lib/memberFormat'
 import {
   MdArrowBack, MdWarning, MdGroups, MdPeople, MdAccessTime,
   MdPhone, MdAttachMoney, MdLocationOn, MdCalendarToday,
@@ -248,14 +248,6 @@ const DueReportPage = () => {
   }, [dueMembers, voGroups, disabledVoNumbers])
 
   // Overall stats
-  const totalDays = useMemo(() => {
-    const days = dueMembers
-      .map(m => getDaysOverdue(m.loan_payment_date))
-      .filter(Boolean)
-    if (days.length === 0) return 0
-    return Math.max(...days)
-  }, [dueMembers])
-
   const criticalCount = useMemo(() =>
     dueMembers.filter(m => (getDaysOverdue(m.loan_payment_date) || 0) >= 30).length,
     [dueMembers]
