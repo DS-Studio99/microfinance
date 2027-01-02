@@ -243,6 +243,8 @@ const Navbar = ({ isOpen, onClose }) => {
           </div>
 
           <button
+            type="button"
+            aria-label="মেনু বন্ধ করুন"
             onClick={onClose}
             style={{
               width: 34, height: 34, borderRadius: 10, border: '1px solid rgba(99, 102, 241, 0.15)',

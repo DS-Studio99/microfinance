@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react'
+import toast from 'react-hot-toast'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useMembers } from '../hooks/useMembers'
 import { useVOGroups, useVOStats } from '../hooks/useVOGroups'
@@ -169,7 +170,7 @@ const VODetailPage = () => {
             />
             <button
               onClick={async () => {
-                if (!bulkNextDate) return alert('দয়া করে তারিখ নির্বাচন করুন')
+                if (!bulkNextDate) return toast.error('দয়া করে তারিখ নির্বাচন করুন')
                 const res = await setNextMonthDateForPaidMembers(bulkNextDate)
                 if (!res?.error && voInfo?.id) {
                   const { supabase: sb } = await import('../lib/supabase')

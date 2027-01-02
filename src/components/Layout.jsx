@@ -24,6 +24,9 @@ const Layout = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <button
             id="sidebar-toggle-btn"
+            type="button"
+            aria-label={isSidebarOpen ? 'মেনু বন্ধ করুন' : 'মেনু খুলুন'}
+            aria-expanded={isSidebarOpen}
             onClick={toggleSidebar}
             style={{
               width: 40, height: 40, borderRadius: 12, border: 'none',

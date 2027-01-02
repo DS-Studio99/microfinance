@@ -22,6 +22,9 @@ const CollectionMenu = ({ onDelete, allowDelete }) => {
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button
+        type="button"
+        aria-label="কালেকশন অপশন"
+        aria-expanded={open}
         onClick={e => { e.stopPropagation(); setOpen(o => !o) }}
         style={{
           width: 28, height: 28, borderRadius: 8,
