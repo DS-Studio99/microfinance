@@ -274,17 +274,6 @@ const DashboardPage = () => {
               <div style={{ minWidth: 0 }}>
                 <h2 style={{ fontSize: 'clamp(19px, 5vw, 24px)', fontWeight: 800, color: '#fff', fontFamily: FONT, lineHeight: 1.2 }}>{greeting}!</h2>
                 <p style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.72)', fontFamily: FONT, marginTop: 2 }}>{today}</p>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-                  {[
-                    { icon: <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#4ade80', boxShadow: '0 0 6px #4ade80', display: 'inline-block' }} />, label: 'সিস্টেম সক্রিয়' },
-                    { icon: <RiShieldCheckLine style={{ color: '#86efac', fontSize: 13 }} />, label: 'নিরাপদ সংযোগ' },
-                  ].map(({ icon, label }) => (
-                    <span key={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'rgba(255,255,255,0.1)', borderRadius: 30, padding: '4px 11px', border: '1px solid rgba(255,255,255,0.16)' }}>
-                      {icon}
-                      <span style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.9)', fontFamily: FONT }}>{label}</span>
-                    </span>
-                  ))}
-                </div>
               </div>
             </div>
 
